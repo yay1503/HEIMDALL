@@ -1,6 +1,6 @@
 import uuid
 
-def create_video(conn,filename: str, file_path: str):
+def create_video(conn,filename: str, filepath: str):
 
     video_id = str(uuid.uuid4())
 
@@ -8,11 +8,11 @@ def create_video(conn,filename: str, file_path: str):
 
         cur.execute(
             """
-            INSERT INTO videos (id, filename, file_path,status)
+            INSERT INTO videos (id, filename, filepath,status)
             VALUES (%s, %s, %s ,'pending')
             RETURNING id
             """,
-            (video_id, filename, file_path)
+            (video_id, filename, filepath)
         )
 
         new_video_id = cur.fetchone()[0]
@@ -39,7 +39,7 @@ def bulk_insert_frames(conn, rows):
         return  # Skip if the list is empty
 
     query = """
-        INSERT INTO frame_embeddings (video_id, timestamp_sec, thumbnail_path, embedding)
+        INSERT INTO frame_embeddings (video_id, timestamp, thumbnail, embedding)
         VALUES (%s, %s, %s, %s);
     """
 
@@ -52,8 +52,8 @@ def bulk_insert_transcripts(conn, rows):
         return  # Skip if the list is empty
 
     query = """
-        INSERT INTO transcripts (video_id, timestamp_sec, text)
-        VALUES (%s, %s, %s);
+        INSERT INTO transcript_embeddings (video_id,start_sec,end_sec, text)
+        VALUES (%s, %s, %s, %s);
     """
 
     with conn.cursor() as cur:

@@ -1,12 +1,10 @@
 import psycopg
 from pgvector.psycopg import register_vector
+from connection import get_connection
+from dotenv import load_dotenv
+import os
 
-# TODO : connect to the database using psycopg and register the vector extension
-
-conn = psycopg.connect("postgresql://user:password@localhost:5432/mydb") # do not run dummy code, just an example
-
-conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
-register_vector(conn)
+conn = get_connection()
 
 conn.execute("""
 CREATE TABLE IF NOT EXISTS videos (
@@ -41,4 +39,6 @@ CREATE TABLE IF NOT EXISTS transcript_embeddings(
     )
 """)
 
-conn.COMMIT()
+conn.commit()
+
+conn.close()
