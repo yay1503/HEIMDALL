@@ -1,0 +1,61 @@
+import uuid
+
+def create_video(conn,filename: str, file_path: str):
+
+    video_id = str(uuid.uuid4())
+
+    with conn.cursor() as cur:
+
+        cur.execute(
+            """
+            INSERT INTO videos (id, filename, file_path,status)
+            VALUES (%s, %s, %s ,'pending')
+            RETURNING id
+            """,
+            (video_id, filename, file_path)
+        )
+
+        new_video_id = cur.fetchone()[0]
+    conn.commit()
+    return new_video_id
+
+def update_video_status(conn, video_id, status: str ,duration = None,error_message = None):
+
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            UPDATE videos
+            SET status = %s, 
+                duration = COALESCE(%s, duration), 
+                error_message = %s
+            WHERE id = %s
+            """
+        , (status, duration, error_message, video_id))
+
+    conn.commit()
+
+def bulk_insert_frames(conn, rows):
+    if not rows:
+        return  # Skip if the list is empty
+
+    query = """
+        INSERT INTO frame_embeddings (video_id, timestamp_sec, thumbnail_path, embedding)
+        VALUES (%s, %s, %s, %s);
+    """
+
+    with conn.cursor() as cur:
+        cur.executemany(query, rows)
+    conn.commit()
+
+def bulk_insert_transcripts(conn, rows):
+    if not rows:
+        return  # Skip if the list is empty
+
+    query = """
+        INSERT INTO transcripts (video_id, timestamp_sec, text)
+        VALUES (%s, %s, %s);
+    """
+
+    with conn.cursor() as cur:
+        cur.executemany(query, rows)
+    conn.commit()
