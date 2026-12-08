@@ -1,4 +1,3 @@
-import psycopg
 from pgvector.psycopg import register_vector
 from connection import get_connection
 from dotenv import load_dotenv
@@ -14,7 +13,7 @@ CREATE TABLE IF NOT EXISTS videos (
     duration DOUBLE PRECISION ,
     status TEXT NOT NULL,
     error_message TEXT,
-    created_at TIMESTAMP DEFAULT NOW() NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW() NOT NULL
     )
 """)
 
@@ -24,7 +23,7 @@ conn.execute("""
     video_id UUID NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
     timestamp DOUBLE PRECISION NOT NULL,
     thumbnail TEXT NOT NULL,
-    embedding VECTOR(768) NOT NULL,
+    embedding VECTOR(768) NOT NULL
     )
 """)
 
@@ -35,7 +34,7 @@ CREATE TABLE IF NOT EXISTS transcript_embeddings(
     start_sec DOUBLE PRECISION NOT NULL,
     end_sec DOUBLE PRECISION NOT NULL,
     text TEXT NOT NULL,
-    embedding VECTOR(384) NOT NULL,
+    embedding VECTOR(384) NOT NULL
     )
 """)
 
