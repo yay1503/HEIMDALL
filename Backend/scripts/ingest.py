@@ -66,6 +66,7 @@ def ingest_video(video_path: str | Path) -> str:
             return video_id
 
         except Exception as exc:
+            conn.rollback()
             update_video_status(conn, video_id, "failed", error_message=str(exc))
             raise
 

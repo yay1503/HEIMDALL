@@ -52,8 +52,8 @@ def bulk_insert_transcripts(conn, rows):
         return  # Skip if the list is empty
 
     query = """
-        INSERT INTO transcript_embeddings (video_id,start_sec,end_sec, text)
-        VALUES (%s, %s, %s, %s);
+        INSERT INTO transcript_embeddings (video_id,start_sec,end_sec, text,embedding)
+        VALUES (%s, %s, %s, %s, %s);
     """
 
     with conn.cursor() as cur:

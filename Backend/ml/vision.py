@@ -36,7 +36,8 @@ class VisualEmbedder:
 
             with torch.inference_mode():
                 features = self.model.get_image_features(**inputs)
-                # L2-normalize so cosine similarity works cleanly
+                if hasattr(features, "pooler_output"):
+                    features = features.pooler_output
                 features = F.normalize(features, p=2, dim=-1)
 
             embeddings = features.cpu().numpy()
@@ -57,6 +58,8 @@ class VisualEmbedder:
 
         with torch.inference_mode():
             features = self.model.get_text_features(**inputs)
+            if hasattr(features, "pooler_output"):
+                features = features.pooler_output
             features = F.normalize(features, p=2, dim=-1)
 
         return features[0].cpu().numpy()
