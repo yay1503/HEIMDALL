@@ -1,5 +1,7 @@
 import uuid
 
+import psycopg
+
 def create_video(conn,filename: str, filepath: str):
 
     video_id = str(uuid.uuid4())
@@ -59,3 +61,51 @@ def bulk_insert_transcripts(conn, rows):
     with conn.cursor() as cur:
         cur.executemany(query, rows)
     conn.commit()
+
+def search_frames(conn : psycopg.Connection,
+                  video_id,
+                  query_embedding,
+                  limit: int = 5):
+
+    query = """
+        SELECT
+          timestamp,
+          thumbnail, 
+          embedding <=> %s AS distance
+        FROM frame_embeddings
+        WHERE video_id = %s
+        ORDER BY embedding <=> %s
+        LIMIT %s;
+            """
+
+    with conn.cursor() as cur:
+        cur.execute(query, (query_embedding, video_id, query_embedding, limit))
+        results = cur.fetchall()
+
+
+    return results
+
+
+def search_transcripts(conn : psycopg.Connection,
+                       video_id,
+                       query_embedding,
+                       limit: int = 5):
+
+    query = """
+        SELECT
+          start_sec,
+          end_sec,
+          text, 
+          embedding <=> %s AS distance
+        FROM transcript_embeddings
+        WHERE video_id = %s
+        ORDER BY embedding <=> %s
+        LIMIT %s;
+            """
+
+    with conn.cursor() as cur:
+        cur.execute(query, (query_embedding, video_id, query_embedding, limit))
+        results = cur.fetchall()
+
+
+    return results
