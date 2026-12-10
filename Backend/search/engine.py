@@ -15,17 +15,23 @@ class SearchEngine:
                conn: psycopg.Connection, 
                video_id: str,
                query: str,
+               mode: str = "both",
                top_k: int = 5,
                limit: int = 5,
                k : int = 60, 
                align_padding_sec : float = 2.0, 
                dedup_window_sec : float = 5.0)  -> list[dict]:
 
-        visual_vec = self.vision.encode_text(query)
-        audio_vec = self.audio.encode_text(query)
+        frame_hits = []
+        transcript_hits = []
 
-        frame_hits = search_frames(conn, video_id, visual_vec, limit)
-        transcript_hits = search_transcripts(conn, video_id, audio_vec, limit)
+        if mode in ("hybrid", "visual"):
+            visual_vec = self.vision.encode_text(query)
+            frame_hits = search_frames(conn, video_id, visual_vec, limit=limit)
+
+        if mode in ("hybrid", "audio"):
+            audio_vec = self.audio.encode_text(query)
+            transcript_hits = search_transcripts(conn, video_id, audio_vec, limit=limit)
 
         candidates =[]
         matched_audio = set()
