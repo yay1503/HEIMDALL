@@ -18,6 +18,33 @@ export interface VideoSummary {
   preview_thumbnails: string[]
 }
 
+export interface VideoDetail {
+  id: string
+  filename: string
+  filepath: string
+  duration: number | null
+  status: VideoStatus
+  error_message: string | null
+  created_at: string | null
+}
+
+export interface VideoSearchResult {
+  timestamp_sec: number
+  start_sec: number
+  end_sec: number
+  thumbnail_path: string | null
+  text: string | null
+  score: number
+  match_type: MatchType
+}
+
+export interface VideoSearchResponse {
+  video_id: string
+  query: string
+  mode: SearchMode
+  results: VideoSearchResult[]
+}
+
 export interface CrossSearchResult {
   video_id: string
   filename: string
@@ -62,6 +89,12 @@ export function fetchVideos(): Promise<VideoSummary[]> {
   return fetchJson<VideoSummary[]>(`${API_BASE_URL}/videos`)
 }
 
+export function fetchVideo(videoId: string): Promise<VideoDetail> {
+  return fetchJson<VideoDetail>(
+    `${API_BASE_URL}/videos/${encodeURIComponent(videoId)}`
+  )
+}
+
 export interface SearchAllParams {
   q: string
   mode?: SearchMode
@@ -81,10 +114,36 @@ export function searchAll({
   return fetchJson<CrossSearchResponse>(`${API_BASE_URL}/search?${params.toString()}`)
 }
 
+export interface SearchVideoParams {
+  videoId: string
+  q: string
+  mode?: SearchMode
+  top_k?: number
+}
+
+export function searchVideo({
+  videoId,
+  q,
+  mode = "hybrid",
+  top_k = 10,
+}: SearchVideoParams): Promise<VideoSearchResponse> {
+  const params = new URLSearchParams({
+    q: q.trim(),
+    mode,
+    top_k: String(top_k),
+  })
+  return fetchJson<VideoSearchResponse>(
+    `${API_BASE_URL}/videos/${encodeURIComponent(videoId)}/search?${params.toString()}`
+  )
+}
+
 export const queryKeys = {
   videos: ["videos"] as const,
+  video: (videoId: string) => ["video", videoId] as const,
   searchAll: (q: string, mode: SearchMode, topK: number) =>
     ["search", q.trim(), mode, topK] as const,
+  searchVideo: (videoId: string, q: string, mode: SearchMode, topK: number) =>
+    ["videoSearch", videoId, q.trim(), mode, topK] as const,
 }
 
 export function useVideos() {
@@ -100,6 +159,18 @@ export function useVideos() {
   })
 }
 
+export function useVideo(videoId: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.video(videoId ?? ""),
+    queryFn: () => fetchVideo(videoId!),
+    enabled: Boolean(videoId),
+    refetchInterval: (query) => {
+      const status = query.state.data?.status
+      return status === "pending" || status === "processing" ? 4000 : false
+    },
+  })
+}
+
 export function useLibrarySearch({
   q,
   mode = "hybrid",
@@ -110,5 +181,20 @@ export function useLibrarySearch({
     queryKey: queryKeys.searchAll(trimmed, mode, top_k),
     queryFn: () => searchAll({ q: trimmed, mode, top_k }),
     enabled: trimmed.length > 0,
+  })
+}
+
+export function useVideoSearch({
+  videoId,
+  q,
+  mode = "hybrid",
+  top_k = 10,
+  enabled = true,
+}: SearchVideoParams & { enabled?: boolean }) {
+  const trimmed = q.trim()
+  return useQuery({
+    queryKey: queryKeys.searchVideo(videoId, trimmed, mode, top_k),
+    queryFn: () => searchVideo({ videoId, q: trimmed, mode, top_k }),
+    enabled: Boolean(videoId) && trimmed.length > 0 && enabled,
   })
 }

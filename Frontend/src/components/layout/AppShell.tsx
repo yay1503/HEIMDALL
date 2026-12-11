@@ -23,10 +23,11 @@ export function AppShell({ onOpenSearch, onOpenUpload }: AppShellProps) {
       onOpenSearch()
       return
     }
-    const heroInput = document.getElementById("library-hero-search") as HTMLInputElement | null
-    if (heroInput) {
-      heroInput.focus()
-      heroInput.select()
+    const targetInput = (document.getElementById("watch-search-input") ??
+      document.getElementById("library-hero-search")) as HTMLInputElement | null
+    if (targetInput) {
+      targetInput.focus()
+      targetInput.select()
       return
     }
     if (location.pathname !== "/") {
