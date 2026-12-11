@@ -109,3 +109,52 @@ def search_transcripts(conn : psycopg.Connection,
 
 
     return results
+
+def list_videos(conn : psycopg.Connection) -> list[dict]:
+    query = """
+        SELECT id, filename, filepath, status, duration, error_message,created_at
+        FROM videos
+        ORDER BY created_at DESC;
+    """
+
+    with conn.cursor() as cur:
+        cur.execute(query)
+        results = cur.fetchall()
+
+    return [
+        {
+            "id": row[0],
+            "filename": row[1],
+            "filepath": row[2],
+            "status": row[3],
+            "duration": row[4],
+            "error_message": row[5],
+            "created_at": row[6]
+        }
+        for row in results
+    ]
+
+
+def get_video(conn: psycopg.Connection, video_id: str) -> dict | None:
+    query = """
+        SELECT id, filename, filepath, status, duration, error_message, created_at
+        FROM videos
+        WHERE id = %s;
+    """
+
+    with conn.cursor() as cur:
+        cur.execute(query, (video_id,))
+        result = cur.fetchone()
+
+    if result is None:
+        return None
+
+    return {
+        "id": result[0],
+        "filename": result[1],
+        "filepath": result[2],
+        "status": result[3],
+        "duration": result[4],
+        "error_message": result[5],
+        "created_at": result[6].isoformat() if result[6] else None
+    }
