@@ -158,3 +158,50 @@ def get_video(conn: psycopg.Connection, video_id: str) -> dict | None:
         "error_message": result[5],
         "created_at": result[6].isoformat() if result[6] else None
     }
+
+
+def search_all_frames(
+    conn: psycopg.Connection,
+    query_embedding,
+    limit: int = 30,
+):
+    query = """
+        SELECT
+            f.video_id::text,
+            v.filename,
+            f.timestamp,
+            f.thumbnail,
+            f.embedding <=> %s AS distance
+        FROM frame_embeddings f
+        JOIN videos v ON v.id = f.video_id
+        WHERE v.status = 'ready'
+        ORDER BY f.embedding <=> %s
+        LIMIT %s;
+    """
+    with conn.cursor() as cur:
+        cur.execute(query, (query_embedding, query_embedding, limit))
+        return cur.fetchall()
+
+
+def search_all_transcripts(
+    conn: psycopg.Connection,
+    query_embedding,
+    limit: int = 30,
+):
+    query = """
+        SELECT
+            t.video_id::text,
+            v.filename,
+            t.start_sec,
+            t.end_sec,
+            t.text,
+            t.embedding <=> %s AS distance
+        FROM transcript_embeddings t
+        JOIN videos v ON v.id = t.video_id
+        WHERE v.status = 'ready'
+        ORDER BY t.embedding <=> %s
+        LIMIT %s;
+    """
+    with conn.cursor() as cur:
+        cur.execute(query, (query_embedding, query_embedding, limit))
+        return cur.fetchall()
