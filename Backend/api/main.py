@@ -1,9 +1,13 @@
+import os
 import shutil
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import BackgroundTasks, FastAPI, File, HTTPException, Query, UploadFile
+from arq import create_pool
+from arq.connections import ArqRedis, RedisSettings
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -15,14 +19,21 @@ STORAGE_DIR = Path("storage")
 VIDEOS_DIR = STORAGE_DIR / "videos"
 VIDEOS_DIR.mkdir(parents=True, exist_ok=True)
 
+REDIS_SETTINGS = RedisSettings.from_dsn(
+    os.getenv("REDIS_URL", "redis://localhost:6379")
+)
+
 search_engine: SearchEngine | None = None
+arq_pool: ArqRedis | None = None
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global search_engine
+    global search_engine, arq_pool
     search_engine = SearchEngine(device="cpu")
+    arq_pool = await create_pool(REDIS_SETTINGS)
     yield
+    await arq_pool.close()
     search_engine = None
 
 
@@ -36,7 +47,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Serves thumbnails and videos directly at /storage/...
 app.mount("/storage", StaticFiles(directory=str(STORAGE_DIR)), name="storage")
 
 
@@ -55,6 +65,24 @@ def api_get_video(video_id: str):
     return video
 
 
+@app.get("/videos/{video_id}/status")
+async def api_video_status(video_id: str):
+    with get_connection() as conn:
+        video = get_video(conn, video_id)
+    if not video:
+        raise HTTPException(status_code=404, detail="Video not found")
+
+    raw_progress = await arq_pool.get(f"progress:{video_id}")
+    progress = raw_progress.decode("utf-8") if raw_progress else video["status"]
+
+    return {
+        "video_id": video_id,
+        "status": video["status"],
+        "progress": progress,
+        "error_message": video["error_message"],
+    }
+
+
 @app.get("/videos/{video_id}/search")
 def api_search_video(
     video_id: str,
@@ -67,7 +95,9 @@ def api_search_video(
         if not video:
             raise HTTPException(status_code=404, detail="Video not found")
         if video["status"] != "ready":
-            raise HTTPException(status_code=400, detail=f"Video status is '{video['status']}'")
+            raise HTTPException(
+                status_code=400, detail=f"Video status is '{video['status']}'"
+            )
 
         results = search_engine.search(
             conn=conn,
@@ -81,23 +111,26 @@ def api_search_video(
 
 
 @app.post("/videos/upload", status_code=202)
-async def api_upload_video(
-    background_tasks: BackgroundTasks,
-    file: UploadFile = File(...),
-):
-    if not file.filename or not file.filename.lower().endswith((".mp4", ".mov", ".mkv", ".webm")):
+async def api_upload_video(file: UploadFile = File(...)):
+    if not file.filename or not file.filename.lower().endswith(
+        (".mp4", ".mov", ".mkv", ".webm")
+    ):
         raise HTTPException(status_code=400, detail="Unsupported video format")
 
-    with get_connection() as conn:
-        # Save temporarily with original name, then rename or store by video_id
-        temp_path = VIDEOS_DIR / file.filename
-        video_id = create_video(conn, file.filename, temp_path.as_posix())
+    suffix = Path(file.filename).suffix.lower()
+    final_path = VIDEOS_DIR / f"{uuid.uuid4().hex}{suffix}"
 
-    final_path = VIDEOS_DIR / f"{video_id}{Path(file.filename).suffix}"
     with final_path.open("wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
-    # Next step: replace this with an ARQ/Redis job enqueue
-    # background_tasks.add_task(run_ingestion_job, video_id, final_path)
+    with get_connection() as conn:
+        video_id = create_video(conn, file.filename, final_path.as_posix())
 
-    return {"video_id": video_id, "status": "pending", "file_path": final_path.as_posix()}
+    await arq_pool.set(f"progress:{video_id}", "Queued", ex=3600)
+    await arq_pool.enqueue_job("process_video_task", video_id, final_path.as_posix())
+
+    return {
+        "video_id": video_id,
+        "status": "pending",
+        "filepath": final_path.as_posix(),
+    }
