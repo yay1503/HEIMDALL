@@ -217,16 +217,33 @@ def list_videos(conn: psycopg.Connection) -> list[dict]:
             v.status,
             v.error_message,
             v.created_at,
-            COALESCE(p.previews, ARRAY[]::text[]) AS preview_thumbnails
+            COALESCE(p.previews, ARRAY[]::text[]) AS preview_thumbnails,
+            COALESCE(p.frame_count, 0) AS frame_count
         FROM videos v
         LEFT JOIN LATERAL (
-            SELECT ARRAY(
-                SELECT thumbnail
+            WITH ordered AS (
+                SELECT
+                    thumbnail,
+                    ROW_NUMBER() OVER (ORDER BY timestamp ASC) AS rn,
+                    COUNT(*) OVER () AS cnt
                 FROM frame_embeddings
                 WHERE video_id = v.id
-                ORDER BY timestamp ASC
-                LIMIT 6
-            ) AS previews
+            )
+            SELECT
+                ARRAY(
+                    SELECT thumbnail
+                    FROM ordered
+                    WHERE cnt <= 6 OR rn IN (
+                        GREATEST(1, FLOOR(cnt * 0.15)),
+                        GREATEST(1, FLOOR(cnt * 0.30)),
+                        GREATEST(1, FLOOR(cnt * 0.45)),
+                        GREATEST(1, FLOOR(cnt * 0.60)),
+                        GREATEST(1, FLOOR(cnt * 0.75)),
+                        GREATEST(1, FLOOR(cnt * 0.88))
+                    )
+                    ORDER BY rn ASC
+                ) AS previews,
+                (SELECT MAX(cnt) FROM ordered) AS frame_count
         ) p ON TRUE
         ORDER BY v.created_at DESC;
     """
@@ -243,6 +260,7 @@ def list_videos(conn: psycopg.Connection) -> list[dict]:
             "error_message": r[5],
             "created_at": r[6].isoformat() if r[6] else None,
             "preview_thumbnails": r[7],
+            "frame_count": r[8],
         }
         for r in rows
     ]
