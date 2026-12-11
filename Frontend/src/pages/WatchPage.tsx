@@ -5,11 +5,14 @@ import { Link, useParams, useSearchParams } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { SemanticTimeline } from "@/components/watch/SemanticTimeline"
 import { WatchSearchPanel } from "@/components/watch/WatchSearchPanel"
 import {
   resolveMediaUrl,
   useVideo,
+  useVideoFrames,
   useVideoSearch,
+  useVideoTranscript,
   type SearchMode,
   type VideoSearchResult,
 } from "@/lib/api"
@@ -43,6 +46,7 @@ export function WatchPage() {
   }
 
   const [currentTime, setCurrentTime] = useState(0)
+  const [playerDuration, setPlayerDuration] = useState<number | null>(null)
   const [activeTimestamp, setActiveTimestamp] = useState<number | null>(parsedT)
 
   const videoRef = useRef<HTMLVideoElement | null>(null)
@@ -60,11 +64,16 @@ export function WatchPage() {
     top_k: 10,
     enabled: canSearch,
   })
+  const framesQuery = useVideoFrames(videoId, canSearch)
+  const transcriptQuery = useVideoTranscript(videoId, canSearch)
 
-  const applyInitialSeek = () => {
+  const handleLoadedMetadata = () => {
     const el = videoRef.current
+    if (!el) return
+    if (Number.isFinite(el.duration) && el.duration > 0) {
+      setPlayerDuration(el.duration)
+    }
     if (
-      !el ||
       parsedT === null ||
       appliedSeekKeyRef.current === seekKey ||
       el.readyState < 1
@@ -122,18 +131,33 @@ export function WatchPage() {
     setSearchParams(next, { replace: true })
   }
 
-  const handleSelectResult = (result: VideoSearchResult) => {
-    setActiveTimestamp(result.timestamp_sec)
+  const seekTo = (timestampSec: number, autoPlay = false) => {
     const el = videoRef.current
+    setActiveTimestamp(timestampSec)
     if (!el) return
-    el.currentTime = result.timestamp_sec
-    setCurrentTime(result.timestamp_sec)
-    void el.play().catch(() => {
-      // Ignore browser autoplay restrictions if triggered programmatically
-    })
+    el.currentTime = timestampSec
+    setCurrentTime(timestampSec)
+    if (autoPlay) {
+      void el.play().catch(() => {
+        // Ignore browser autoplay restrictions if triggered programmatically
+      })
+    }
+  }
+
+  const handleSelectResult = (result: VideoSearchResult) => {
+    seekTo(result.timestamp_sec, true)
+  }
+
+  const handleSeekSegment = (startSec: number) => {
+    seekTo(startSec, true)
   }
 
   const videoUrl = resolveMediaUrl(video?.filepath)
+  const effectiveDuration =
+    playerDuration && playerDuration > 0
+      ? playerDuration
+      : (video?.duration ?? 0)
+  const searchResults = submittedQuery ? (searchQuery.data?.results ?? []) : []
 
   return (
     <div className="flex flex-1 flex-col gap-5">
@@ -174,7 +198,7 @@ export function WatchPage() {
             </Badge>
             <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-muted-foreground">
               <Clock className="size-3.5" />
-              <span>{formatDuration(video.duration)}</span>
+              <span>{formatDuration(effectiveDuration || video.duration)}</span>
             </span>
           </div>
         )}
@@ -218,7 +242,13 @@ export function WatchPage() {
                 src={videoUrl}
                 controls
                 preload="metadata"
-                onLoadedMetadata={applyInitialSeek}
+                onLoadedMetadata={handleLoadedMetadata}
+                onDurationChange={(e) => {
+                  const dur = e.currentTarget.duration
+                  if (Number.isFinite(dur) && dur > 0) {
+                    setPlayerDuration(dur)
+                  }
+                }}
                 onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                 className="aspect-video w-full bg-black object-contain outline-none"
               />
@@ -232,14 +262,18 @@ export function WatchPage() {
             )}
           </div>
 
+          <SemanticTimeline
+            currentTime={currentTime}
+            duration={effectiveDuration}
+            frames={framesQuery.data?.frames ?? []}
+            results={searchResults}
+            onSeek={(ts) => seekTo(ts, false)}
+            onSelectResult={handleSelectResult}
+          />
+
           {video && (
-            <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
-              <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
-                <span className="text-foreground">
-                  {formatDuration(currentTime)}
-                </span>
-                <span>/</span>
-                <span>{formatDuration(video.duration)}</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+              <div className="flex items-center gap-2">
                 {parsedT !== null && (
                   <Badge
                     variant="outline"
@@ -265,7 +299,7 @@ export function WatchPage() {
           onModeChange={handleModeChange}
           onSubmit={handleSubmit}
           onClear={handleClear}
-          results={searchQuery.data?.results ?? []}
+          results={searchResults}
           isLoading={searchQuery.isLoading}
           isFetching={searchQuery.isFetching}
           isError={searchQuery.isError}
@@ -278,6 +312,17 @@ export function WatchPage() {
           onSelectResult={handleSelectResult}
           activeTimestamp={activeTimestamp}
           videoStatus={video?.status}
+          segments={transcriptQuery.data?.segments ?? []}
+          isTranscriptLoading={transcriptQuery.isLoading}
+          isTranscriptError={transcriptQuery.isError}
+          transcriptErrorMessage={
+            transcriptQuery.error instanceof Error
+              ? transcriptQuery.error.message
+              : undefined
+          }
+          onRetryTranscript={() => void transcriptQuery.refetch()}
+          currentTime={currentTime}
+          onSeekSegment={handleSeekSegment}
         />
       </div>
     </div>

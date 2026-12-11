@@ -45,6 +45,27 @@ export interface VideoSearchResponse {
   results: VideoSearchResult[]
 }
 
+export interface VideoFrame {
+  timestamp_sec: number
+  thumbnail_path: string
+}
+
+export interface VideoFramesResponse {
+  video_id: string
+  frames: VideoFrame[]
+}
+
+export interface TranscriptSegment {
+  start_sec: number
+  end_sec: number
+  text: string
+}
+
+export interface VideoTranscriptResponse {
+  video_id: string
+  segments: TranscriptSegment[]
+}
+
 export interface CrossSearchResult {
   video_id: string
   filename: string
@@ -137,9 +158,25 @@ export function searchVideo({
   )
 }
 
+export function fetchVideoFrames(videoId: string): Promise<VideoFramesResponse> {
+  return fetchJson<VideoFramesResponse>(
+    `${API_BASE_URL}/videos/${encodeURIComponent(videoId)}/frames`
+  )
+}
+
+export function fetchVideoTranscript(
+  videoId: string
+): Promise<VideoTranscriptResponse> {
+  return fetchJson<VideoTranscriptResponse>(
+    `${API_BASE_URL}/videos/${encodeURIComponent(videoId)}/transcript`
+  )
+}
+
 export const queryKeys = {
   videos: ["videos"] as const,
   video: (videoId: string) => ["video", videoId] as const,
+  videoFrames: (videoId: string) => ["videoFrames", videoId] as const,
+  videoTranscript: (videoId: string) => ["videoTranscript", videoId] as const,
   searchAll: (q: string, mode: SearchMode, topK: number) =>
     ["search", q.trim(), mode, topK] as const,
   searchVideo: (videoId: string, q: string, mode: SearchMode, topK: number) =>
@@ -196,5 +233,27 @@ export function useVideoSearch({
     queryKey: queryKeys.searchVideo(videoId, trimmed, mode, top_k),
     queryFn: () => searchVideo({ videoId, q: trimmed, mode, top_k }),
     enabled: Boolean(videoId) && trimmed.length > 0 && enabled,
+  })
+}
+
+export function useVideoFrames(
+  videoId: string | undefined,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: queryKeys.videoFrames(videoId ?? ""),
+    queryFn: () => fetchVideoFrames(videoId!),
+    enabled: Boolean(videoId) && enabled,
+  })
+}
+
+export function useVideoTranscript(
+  videoId: string | undefined,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: queryKeys.videoTranscript(videoId ?? ""),
+    queryFn: () => fetchVideoTranscript(videoId!),
+    enabled: Boolean(videoId) && enabled,
   })
 }
