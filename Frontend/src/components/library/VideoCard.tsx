@@ -1,5 +1,5 @@
-import { AlertCircle, Film } from "lucide-react"
-import { useEffect, useState } from "react"
+import { AlertCircle, Film, Trash2 } from "lucide-react"
+import { useEffect, useState, type MouseEvent } from "react"
 import { Link } from "react-router-dom"
 
 import { Badge } from "@/components/ui/badge"
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils"
 
 interface VideoCardProps {
   video: VideoSummary
+  onRequestDelete?: (video: VideoSummary) => void
 }
 
 function StatusBadge({ status }: { status: VideoStatus }) {
@@ -45,7 +46,7 @@ function StatusBadge({ status }: { status: VideoStatus }) {
   )
 }
 
-export function VideoCard({ video }: VideoCardProps) {
+export function VideoCard({ video, onRequestDelete }: VideoCardProps) {
   const { openVideoStatus } = useUpload()
   const thumbnails = (video.preview_thumbnails ?? [])
     .map((p) => resolveMediaUrl(p))
@@ -74,6 +75,12 @@ export function VideoCard({ video }: VideoCardProps) {
     setFrameIndex(0)
   }
 
+  const handleDeleteClick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+    onRequestDelete?.(video)
+  }
+
   const isReady = video.status === "ready"
   const isInProgress =
     video.status === "pending" || video.status === "processing"
@@ -81,13 +88,11 @@ export function VideoCard({ video }: VideoCardProps) {
 
   const cardContent = (
     <article
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
       className={cn(
-        "glass-card group flex h-full flex-col overflow-hidden rounded-xl transition-colors",
+        "glass-card flex h-full flex-col overflow-hidden rounded-xl transition-colors",
         isReady || isInProgress
-          ? "hover:border-white/15 hover:bg-white/[0.045]"
-          : "opacity-80"
+          ? "group-hover:border-white/15 group-hover:bg-white/[0.045]"
+          : "opacity-85 group-hover:border-white/12"
       )}
     >
       <div className="relative aspect-video w-full overflow-hidden border-b border-border bg-black/40">
@@ -133,7 +138,7 @@ export function VideoCard({ video }: VideoCardProps) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-1.5 p-3.5">
+      <div className="flex flex-1 flex-col justify-between gap-1.5 p-3.5 pr-11">
         <h3
           title={video.filename}
           className="truncate text-sm font-medium text-foreground"
@@ -158,32 +163,49 @@ export function VideoCard({ video }: VideoCardProps) {
     </article>
   )
 
-  if (isInProgress) {
-    return (
-      <button
-        type="button"
-        onClick={() => openVideoStatus(video.id, video.filename)}
-        className="block h-full w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bifrost-cyan/70"
-      >
-        {cardContent}
-      </button>
-    )
-  }
-
-  if (!isReady) {
-    return (
-      <div aria-disabled="true" className="cursor-default">
-        {cardContent}
-      </div>
-    )
-  }
-
   return (
-    <Link
-      to={`/watch/${encodeURIComponent(video.id)}`}
-      className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bifrost-violet/70"
+    <div
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className="group relative h-full"
     >
-      {cardContent}
-    </Link>
+      {isReady ? (
+        <Link
+          to={`/watch/${encodeURIComponent(video.id)}`}
+          className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bifrost-violet/70"
+        >
+          {cardContent}
+        </Link>
+      ) : isInProgress ? (
+        <button
+          type="button"
+          onClick={() => openVideoStatus(video.id, video.filename)}
+          className="block h-full w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bifrost-cyan/70"
+        >
+          {cardContent}
+        </button>
+      ) : (
+        <div aria-disabled="true" className="h-full cursor-default">
+          {cardContent}
+        </div>
+      )}
+
+      {onRequestDelete && (
+        <button
+          type="button"
+          onClick={handleDeleteClick}
+          aria-label={`Delete ${video.filename}`}
+          title="Delete video"
+          className={cn(
+            "absolute right-3 bottom-3 z-10 inline-flex size-7 items-center justify-center rounded-lg border border-transparent text-muted-foreground opacity-0 transition-all",
+            "group-hover:opacity-100 focus-visible:opacity-100",
+            "hover:border-destructive/30 hover:bg-destructive/12 hover:text-destructive",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/60"
+          )}
+        >
+          <Trash2 className="size-3.5" />
+        </button>
+      )}
+    </div>
   )
 }

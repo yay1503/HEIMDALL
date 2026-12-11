@@ -285,3 +285,21 @@ def get_video_frames(conn: psycopg.Connection, video_id: str) -> list[dict]:
         }
         for r in rows
     ]
+
+
+def delete_video(conn: psycopg.Connection, video_id: str) -> dict | None:
+    query = """
+        DELETE FROM videos
+        WHERE id = %s
+        RETURNING id::text, filepath;
+    """
+    with conn.cursor() as cur:
+        cur.execute(query, (video_id,))
+        row = cur.fetchone()
+    conn.commit()
+    if row is None:
+        return None
+    return {
+        "id": row[0],
+        "filepath": row[1],
+    }

@@ -79,6 +79,11 @@ export interface VideoStatusResponse {
   error_message: string | null
 }
 
+export interface DeleteVideoResponse {
+  deleted: boolean
+  video_id: string
+}
+
 export interface CrossSearchResult {
   video_id: string
   filename: string
@@ -104,10 +109,10 @@ export function resolveMediaUrl(path: string | null | undefined): string | null 
   return `${API_BASE_URL}/${normalized}`
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
+async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
-    response = await fetch(url)
+    response = await fetch(url, init)
   } catch {
     throw new Error(
       `Cannot reach Heimdall API at ${API_BASE_URL}. Verify the backend server is running.`
@@ -226,6 +231,13 @@ export async function uploadVideo(file: File): Promise<UploadVideoResponse> {
   return response.json() as Promise<UploadVideoResponse>
 }
 
+export function deleteVideo(videoId: string): Promise<DeleteVideoResponse> {
+  return fetchJson<DeleteVideoResponse>(
+    `${API_BASE_URL}/videos/${encodeURIComponent(videoId)}`,
+    { method: "DELETE" }
+  )
+}
+
 export const queryKeys = {
   videos: ["videos"] as const,
   video: (videoId: string) => ["video", videoId] as const,
@@ -337,6 +349,21 @@ export function useUploadVideo() {
     mutationFn: uploadVideo,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.videos })
+    },
+  })
+}
+
+export function useDeleteVideo() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: deleteVideo,
+    onSuccess: (_data, videoId) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.videos })
+      void queryClient.invalidateQueries({ queryKey: ["search"] })
+      queryClient.removeQueries({ queryKey: queryKeys.video(videoId) })
+      queryClient.removeQueries({ queryKey: queryKeys.videoStatus(videoId) })
+      queryClient.removeQueries({ queryKey: queryKeys.videoFrames(videoId) })
+      queryClient.removeQueries({ queryKey: queryKeys.videoTranscript(videoId) })
     },
   })
 }

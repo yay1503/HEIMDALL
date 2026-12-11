@@ -17,6 +17,7 @@ from Backend.search.engine import SearchEngine
 
 from Backend.db.repository import (
     create_video,
+    delete_video,
     get_video,
     get_video_frames,
     get_video_transcript,
@@ -176,3 +177,31 @@ def api_video_frames(video_id: str):
             raise HTTPException(status_code=404, detail="Video not found")
         frames = get_video_frames(conn, video_id)
     return {"video_id": video_id, "frames": frames}
+
+
+@app.delete("/videos/{video_id}")
+async def api_delete_video(video_id: str):
+    with get_connection() as conn:
+        deleted = delete_video(conn, video_id)
+    if deleted is None:
+        raise HTTPException(status_code=404, detail="Video not found")
+
+    raw_filepath = deleted.get("filepath")
+    if raw_filepath:
+        try:
+            videos_root = VIDEOS_DIR.resolve()
+            candidate = Path(raw_filepath).resolve()
+            if candidate.is_relative_to(videos_root) and candidate.is_file():
+                candidate.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+    thumbs_root = (STORAGE_DIR / "thumbnails").resolve()
+    thumb_dir = (thumbs_root / video_id).resolve()
+    if thumb_dir.is_relative_to(thumbs_root) and thumb_dir.exists():
+        shutil.rmtree(thumb_dir, ignore_errors=True)
+
+    if arq_pool is not None:
+        await arq_pool.delete(f"progress:{video_id}")
+
+    return {"deleted": True, "video_id": video_id}

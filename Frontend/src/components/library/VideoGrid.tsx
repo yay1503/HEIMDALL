@@ -1,9 +1,11 @@
 import { Film } from "lucide-react"
+import { useState } from "react"
 
+import { DeleteVideoModal } from "@/components/library/DeleteVideoModal"
+import { VideoCard } from "@/components/library/VideoCard"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { VideoSummary } from "@/lib/api"
-import { VideoCard } from "@/components/library/VideoCard"
 
 interface VideoGridProps {
   videos: VideoSummary[]
@@ -20,13 +22,15 @@ export function VideoGrid({
   errorMessage,
   onRetry,
 }: VideoGridProps) {
+  const [videoToDelete, setVideoToDelete] = useState<VideoSummary | null>(null)
+
   return (
     <section aria-label="Video library" className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-2.5">
           <h2 className="text-sm font-medium text-foreground">Library</h2>
           {!isLoading && !isError && (
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="font-mono text-xs tabular-nums text-muted-foreground">
               {videos.length} {videos.length === 1 ? "video" : "videos"}
             </span>
           )}
@@ -56,7 +60,8 @@ export function VideoGrid({
             Could not load video library
           </p>
           <p className="max-w-md text-xs text-muted-foreground">
-            {errorMessage ?? "Verify that the Heimdall backend is running on port 8000."}
+            {errorMessage ??
+              "Verify that the Heimdall backend is running on port 8000."}
           </p>
           <Button type="button" variant="outline" size="sm" onClick={onRetry}>
             Retry
@@ -74,7 +79,8 @@ export function VideoGrid({
               No videos indexed yet
             </p>
             <p className="max-w-md text-xs text-muted-foreground">
-              Upload a video from the top bar to begin extracting frames and transcripts.
+              Upload a video from the top bar to begin extracting frames and
+              transcripts.
             </p>
           </div>
         </div>
@@ -83,10 +89,19 @@ export function VideoGrid({
       {!isLoading && !isError && videos.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {videos.map((video) => (
-            <VideoCard key={video.id} video={video} />
+            <VideoCard
+              key={video.id}
+              video={video}
+              onRequestDelete={setVideoToDelete}
+            />
           ))}
         </div>
       )}
+
+      <DeleteVideoModal
+        video={videoToDelete}
+        onClose={() => setVideoToDelete(null)}
+      />
     </section>
   )
 }
