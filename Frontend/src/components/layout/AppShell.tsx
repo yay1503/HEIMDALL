@@ -8,6 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useUpload } from "@/components/upload/upload-context"
 
 interface AppShellProps {
   onOpenSearch?: () => void
@@ -17,6 +18,9 @@ interface AppShellProps {
 export function AppShell({ onOpenSearch, onOpenUpload }: AppShellProps) {
   const navigate = useNavigate()
   const location = useLocation()
+  const { openFilePicker } = useUpload()
+
+  const handleOpenUpload = onOpenUpload ?? openFilePicker
 
   const handleOpenSearch = useCallback(() => {
     if (onOpenSearch) {
@@ -93,7 +97,7 @@ export function AppShell({ onOpenSearch, onOpenUpload }: AppShellProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={onOpenUpload}
+                    onClick={handleOpenUpload}
                     className="glass-card text-xs font-medium text-foreground hover:bg-white/6"
                   />
                 }

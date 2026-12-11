@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 const rawBaseUrl = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, "")
@@ -64,6 +64,19 @@ export interface TranscriptSegment {
 export interface VideoTranscriptResponse {
   video_id: string
   segments: TranscriptSegment[]
+}
+
+export interface UploadVideoResponse {
+  video_id: string
+  status: VideoStatus
+  filepath: string
+}
+
+export interface VideoStatusResponse {
+  video_id: string
+  status: VideoStatus
+  progress: string
+  error_message: string | null
 }
 
 export interface CrossSearchResult {
@@ -172,9 +185,37 @@ export function fetchVideoTranscript(
   )
 }
 
+export function fetchVideoStatus(videoId: string): Promise<VideoStatusResponse> {
+  return fetchJson<VideoStatusResponse>(
+    `${API_BASE_URL}/videos/${encodeURIComponent(videoId)}/status`
+  )
+}
+
+export async function uploadVideo(file: File): Promise<UploadVideoResponse> {
+  const formData = new FormData()
+  formData.append("file", file)
+
+  const response = await fetch(`${API_BASE_URL}/videos/upload`, {
+    method: "POST",
+    body: formData,
+  })
+  if (!response.ok) {
+    let detail = `Upload failed (${response.status})`
+    try {
+      const body = (await response.json()) as { detail?: string }
+      if (body.detail) detail = body.detail
+    } catch {
+      // Ignore non-JSON error bodies
+    }
+    throw new Error(detail)
+  }
+  return response.json() as Promise<UploadVideoResponse>
+}
+
 export const queryKeys = {
   videos: ["videos"] as const,
   video: (videoId: string) => ["video", videoId] as const,
+  videoStatus: (videoId: string) => ["videoStatus", videoId] as const,
   videoFrames: (videoId: string) => ["videoFrames", videoId] as const,
   videoTranscript: (videoId: string) => ["videoTranscript", videoId] as const,
   searchAll: (q: string, mode: SearchMode, topK: number) =>
@@ -255,5 +296,33 @@ export function useVideoTranscript(
     queryKey: queryKeys.videoTranscript(videoId ?? ""),
     queryFn: () => fetchVideoTranscript(videoId!),
     enabled: Boolean(videoId) && enabled,
+  })
+}
+
+export function useVideoStatus(
+  videoId: string | null | undefined,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: queryKeys.videoStatus(videoId ?? ""),
+    queryFn: () => fetchVideoStatus(videoId!),
+    enabled: Boolean(videoId) && enabled,
+    refetchInterval: (query) => {
+      const status = query.state.data?.status
+      if (status === "ready" || status === "failed") {
+        return false
+      }
+      return 2000
+    },
+  })
+}
+
+export function useUploadVideo() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: uploadVideo,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.videos })
+    },
   })
 }

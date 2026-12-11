@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 
 import { Badge } from "@/components/ui/badge"
+import { useUpload } from "@/components/upload/upload-context"
 import { resolveMediaUrl, type VideoStatus, type VideoSummary } from "@/lib/api"
 import { formatDuration } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -45,6 +46,7 @@ function StatusBadge({ status }: { status: VideoStatus }) {
 }
 
 export function VideoCard({ video }: VideoCardProps) {
+  const { openVideoStatus } = useUpload()
   const thumbnails = (video.preview_thumbnails ?? [])
     .map((p) => resolveMediaUrl(p))
     .filter((url): url is string => Boolean(url))
@@ -73,6 +75,8 @@ export function VideoCard({ video }: VideoCardProps) {
   }
 
   const isReady = video.status === "ready"
+  const isInProgress =
+    video.status === "pending" || video.status === "processing"
   const activeSrc = thumbnails[frameIndex] ?? thumbnails[0] ?? null
 
   const cardContent = (
@@ -81,7 +85,7 @@ export function VideoCard({ video }: VideoCardProps) {
       onMouseLeave={handleMouseLeave}
       className={cn(
         "glass-card group flex h-full flex-col overflow-hidden rounded-xl transition-colors",
-        isReady
+        isReady || isInProgress
           ? "hover:border-white/15 hover:bg-white/[0.045]"
           : "opacity-80"
       )}
@@ -143,12 +147,28 @@ export function VideoCard({ video }: VideoCardProps) {
           </p>
         ) : (
           <p className="font-mono text-[11px] text-muted-foreground">
-            {isReady ? "Indexed · Click to watch" : `Status: ${video.status}`}
+            {isReady
+              ? "Indexed · Click to watch"
+              : isInProgress
+                ? "Indexing · Click for live progress"
+                : `Status: ${video.status}`}
           </p>
         )}
       </div>
     </article>
   )
+
+  if (isInProgress) {
+    return (
+      <button
+        type="button"
+        onClick={() => openVideoStatus(video.id, video.filename)}
+        className="block h-full w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bifrost-cyan/70"
+      >
+        {cardContent}
+      </button>
+    )
+  }
 
   if (!isReady) {
     return (
