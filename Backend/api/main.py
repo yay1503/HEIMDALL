@@ -134,3 +134,18 @@ async def api_upload_video(file: UploadFile = File(...)):
         "status": "pending",
         "filepath": final_path.as_posix(),
     }
+
+@app.get("/search")
+def api_search_all(
+    q: str = Query(..., min_length=1),
+    mode: Literal["hybrid", "visual", "audio"] = "hybrid",
+    top_k: int = Query(10, ge=1, le=30),
+):
+    with get_connection() as conn:
+        results = search_engine.search_all(
+            conn=conn,
+            query=q,
+            mode=mode,
+            top_k=top_k,
+        )
+    return {"query": q, "mode": mode, "results": results}
