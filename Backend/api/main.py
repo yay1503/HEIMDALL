@@ -12,8 +12,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from Backend.db.connection import get_connection
-from Backend.db.repository import create_video, get_video, list_videos
+# from Backend.db.repository import create_video, get_video, list_videos
 from Backend.search.engine import SearchEngine
+
+from Backend.db.repository import (
+    create_video,
+    get_video,
+    get_video_frames,
+    get_video_transcript,
+    list_videos,
+)
 
 STORAGE_DIR = Path("storage")
 VIDEOS_DIR = STORAGE_DIR / "videos"
@@ -149,3 +157,22 @@ def api_search_all(
             top_k=top_k,
         )
     return {"query": q, "mode": mode, "results": results}
+
+@app.get("/videos/{video_id}/transcript")
+def api_video_transcript(video_id: str):
+    with get_connection() as conn:
+        video = get_video(conn, video_id)
+        if not video:
+            raise HTTPException(status_code=404, detail="Video not found")
+        segments = get_video_transcript(conn, video_id)
+    return {"video_id": video_id, "segments": segments}
+
+
+@app.get("/videos/{video_id}/frames")
+def api_video_frames(video_id: str):
+    with get_connection() as conn:
+        video = get_video(conn, video_id)
+        if not video:
+            raise HTTPException(status_code=404, detail="Video not found")
+        frames = get_video_frames(conn, video_id)
+    return {"video_id": video_id, "frames": frames}

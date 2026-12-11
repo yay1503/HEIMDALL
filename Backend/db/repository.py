@@ -205,3 +205,83 @@ def search_all_transcripts(
     with conn.cursor() as cur:
         cur.execute(query, (query_embedding, query_embedding, limit))
         return cur.fetchall()
+
+
+def list_videos(conn: psycopg.Connection) -> list[dict]:
+    query = """
+        SELECT
+            v.id,
+            v.filename,
+            v.filepath,
+            v.duration,
+            v.status,
+            v.error_message,
+            v.created_at,
+            COALESCE(p.previews, ARRAY[]::text[]) AS preview_thumbnails
+        FROM videos v
+        LEFT JOIN LATERAL (
+            SELECT ARRAY(
+                SELECT thumbnail
+                FROM frame_embeddings
+                WHERE video_id = v.id
+                ORDER BY timestamp ASC
+                LIMIT 6
+            ) AS previews
+        ) p ON TRUE
+        ORDER BY v.created_at DESC;
+    """
+    with conn.cursor() as cur:
+        cur.execute(query)
+        rows = cur.fetchall()
+    return [
+        {
+            "id": str(r[0]),
+            "filename": r[1],
+            "filepath": r[2],
+            "duration": r[3],
+            "status": r[4],
+            "error_message": r[5],
+            "created_at": r[6].isoformat() if r[6] else None,
+            "preview_thumbnails": r[7],
+        }
+        for r in rows
+    ]
+
+
+def get_video_transcript(conn: psycopg.Connection, video_id: str) -> list[dict]:
+    query = """
+        SELECT start_sec, end_sec, text
+        FROM transcript_embeddings
+        WHERE video_id = %s
+        ORDER BY start_sec ASC;
+    """
+    with conn.cursor() as cur:
+        cur.execute(query, (video_id,))
+        rows = cur.fetchall()
+    return [
+        {
+            "start_sec": r[0],
+            "end_sec": r[1],
+            "text": r[2],
+        }
+        for r in rows
+    ]
+
+
+def get_video_frames(conn: psycopg.Connection, video_id: str) -> list[dict]:
+    query = """
+        SELECT timestamp, thumbnail
+        FROM frame_embeddings
+        WHERE video_id = %s
+        ORDER BY timestamp ASC;
+    """
+    with conn.cursor() as cur:
+        cur.execute(query, (video_id,))
+        rows = cur.fetchall()
+    return [
+        {
+            "timestamp_sec": r[0],
+            "thumbnail_path": r[1],
+        }
+        for r in rows
+    ]
