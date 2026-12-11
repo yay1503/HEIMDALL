@@ -95,34 +95,35 @@ export function UploadDropzoneOverlay({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0B0F]/80 p-6 backdrop-blur-md"
+          transition={{ duration: 0.14 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0B0E]/85 p-6"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 6 }}
-            transition={{ duration: 0.18 }}
-            className="bifrost-ring glass-card flex w-full max-w-md flex-col items-center gap-4 rounded-2xl p-10 text-center"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.15 }}
+            className="flex w-full max-w-md flex-col items-center gap-4 rounded-sm border border-[#F59E0B] bg-[#111318] p-10 text-center"
           >
-            <div className="flex size-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-foreground">
-              <UploadCloud className="size-6" />
+            <div className="flex size-10 items-center justify-center rounded-sm border border-[#1C1F26] bg-[#0A0B0E] text-[#F59E0B]">
+              <UploadCloud className="size-5" />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <p className="text-base font-semibold tracking-tight text-foreground">
-                Drop video to index in Heimdall
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-semibold text-[#E5E7EB]">
+                Drop asset to ingest into Media Bin
               </p>
-              <p className="text-xs text-muted-foreground">
-                Extracts keyframes, visual CLIP vectors, and Whisper transcript embeddings.
+              <p className="text-xs text-[#6B7280]">
+                Extracts keyframes, CLIP visual vectors, and Whisper transcript
+                segments.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-1.5 font-mono text-[10px] text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 font-mono text-[10px] text-[#6B7280]">
               {SUPPORTED_VIDEO_EXTENSIONS.map((ext) => (
                 <span
                   key={ext}
-                  className="rounded border border-border bg-white/[0.04] px-2 py-0.5 uppercase"
+                  className="rounded-sm border border-[#1C1F26] bg-[#0A0B0E] px-2 py-0.5 uppercase"
                 >
                   {ext.replace(".", "")}
                 </span>

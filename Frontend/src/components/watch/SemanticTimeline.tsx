@@ -49,25 +49,10 @@ function findNearestFrame(
     : right
 }
 
-const MARKER_STYLES: Record<
-  MatchType,
-  { color: string; glow: string; label: string }
-> = {
-  both: {
-    color: "#F59E0B",
-    glow: "rgba(245, 158, 11, 0.75)",
-    label: "Both",
-  },
-  visual: {
-    color: "#06B6D4",
-    glow: "rgba(6, 182, 212, 0.75)",
-    label: "Visual",
-  },
-  audio: {
-    color: "#8B5CF6",
-    glow: "rgba(139, 92, 246, 0.75)",
-    label: "Audio",
-  },
+const MARKER_META: Record<MatchType, { color: string; label: string }> = {
+  both: { color: "#F59E0B", label: "BOTH" },
+  visual: { color: "#22D3EE", label: "VIS" },
+  audio: { color: "#A78BFA", label: "AUD" },
 }
 
 interface HoverState {
@@ -169,40 +154,38 @@ export function SemanticTimeline({
     : 0
 
   return (
-    <div className="glass-card flex flex-col gap-2.5 rounded-xl px-4 py-3">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
-          <span className="font-medium text-foreground">
+    <div className="shrink-0 border-t border-[#1C1F26] bg-[#111318] px-4 py-2.5">
+      <div className="mb-1.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums">
+          <span className="font-medium text-[#F59E0B]">
             {formatDuration(currentTime)}
           </span>
-          <span className="text-muted-foreground">/</span>
-          <span className="text-muted-foreground">
-            {formatDuration(safeDuration)}
-          </span>
+          <span className="text-[#6B7280]">/</span>
+          <span className="text-[#6B7280]">{formatDuration(safeDuration)}</span>
         </div>
 
         {results.length > 0 && (
-          <div className="flex items-center gap-3 font-mono text-[10px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
+          <div className="flex items-center gap-3 font-mono text-[10px] text-[#6B7280]">
+            <span className="inline-flex items-center gap-1">
               <span
                 aria-hidden="true"
-                className="size-2 rounded-full bg-[#F59E0B] shadow-[0_0_8px_rgba(245,158,11,0.75)]"
+                className="size-1.5 rounded-full bg-[#F59E0B]"
               />
-              <span>Both</span>
+              <span>BOTH</span>
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1">
               <span
                 aria-hidden="true"
-                className="size-2 rounded-full bg-[#06B6D4] shadow-[0_0_8px_rgba(6,182,212,0.75)]"
+                className="size-1.5 rounded-full bg-[#22D3EE]"
               />
-              <span>Visual</span>
+              <span>VIS</span>
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1">
               <span
                 aria-hidden="true"
-                className="size-2 rounded-full bg-[#8B5CF6] shadow-[0_0_8px_rgba(139,92,246,0.75)]"
+                className="size-1.5 rounded-full bg-[#A78BFA]"
               />
-              <span>Audio</span>
+              <span>AUD</span>
             </span>
           </div>
         )}
@@ -232,18 +215,18 @@ export function SemanticTimeline({
           }
         }}
         className={cn(
-          "group relative flex h-8 w-full touch-none select-none items-center rounded-md outline-none",
+          "group relative flex h-6 w-full touch-none select-none items-center outline-none",
           safeDuration > 0 ? "cursor-pointer" : "cursor-default opacity-60",
-          "focus-visible:ring-2 focus-visible:ring-bifrost-cyan/70"
+          "focus-visible:ring-1 focus-visible:ring-[#F59E0B]"
         )}
       >
         {hoverState && (
           <div
             style={{ left: `${popoverLeftPx}px` }}
-            className="pointer-events-none absolute bottom-full z-30 mb-2.5 flex w-38 -translate-x-1/2 flex-col overflow-hidden rounded-lg border border-white/15 bg-[#0D0F16]/95 p-1 backdrop-blur-md"
+            className="pointer-events-none absolute bottom-full z-30 mb-2 flex w-38 -translate-x-1/2 flex-col overflow-hidden rounded-sm border border-[#1C1F26] bg-[#111318] p-1"
           >
             {previewThumbUrl && (
-              <div className="aspect-video w-full overflow-hidden rounded-sm bg-black">
+              <div className="aspect-video w-full overflow-hidden rounded-xs bg-[#050507]">
                 <img
                   src={previewThumbUrl}
                   alt={`Preview at ${formatDuration(hoverState.timeSec)}`}
@@ -251,20 +234,20 @@ export function SemanticTimeline({
                 />
               </div>
             )}
-            <div className="flex items-center justify-between gap-2 px-1.5 py-1 font-mono text-[10px] tabular-nums">
-              <span className="font-medium text-foreground">
+            <div className="flex items-center justify-between gap-2 px-1 pt-1 font-mono text-[10px] tabular-nums">
+              <span className="font-medium text-[#E5E7EB]">
                 {formatDuration(hoverState.timeSec)}
               </span>
               {hoveredResult ? (
                 <span
-                  style={{ color: MARKER_STYLES[hoveredResult.match_type].color }}
+                  style={{ color: MARKER_META[hoveredResult.match_type].color }}
                 >
-                  {MARKER_STYLES[hoveredResult.match_type].label}{" "}
+                  {MARKER_META[hoveredResult.match_type].label}{" "}
                   {formatScore(hoveredResult.score)}
                 </span>
               ) : (
                 nearestFrame && (
-                  <span className="text-muted-foreground">
+                  <span className="text-[#6B7280]">
                     @{formatDuration(nearestFrame.timestamp_sec)}
                   </span>
                 )
@@ -273,17 +256,17 @@ export function SemanticTimeline({
           </div>
         )}
 
-        <div className="relative h-1.5 w-full overflow-visible rounded-full bg-white/10 transition-[height] group-hover:h-2">
+        <div className="relative h-1.5 w-full bg-[#1C1F26]">
           <div
             style={{ width: `${progressPct}%` }}
-            className="h-full rounded-full bg-foreground/80"
+            className="h-full bg-[#F59E0B]"
           />
 
           {hoverState && (
             <span
               aria-hidden="true"
               style={{ left: `${hoverState.xPx}px` }}
-              className="pointer-events-none absolute -top-1.5 h-4.5 w-px -translate-x-1/2 bg-white/50"
+              className="pointer-events-none absolute -top-1.5 h-4.5 w-px -translate-x-1/2 bg-[#E5E7EB]/60"
             />
           )}
 
@@ -297,16 +280,15 @@ export function SemanticTimeline({
                 maxScore > minScore
                   ? (result.score - minScore) / (maxScore - minScore)
                   : 1
-              const styleCfg = MARKER_STYLES[result.match_type]
-              const dotSizePx = Math.round(8 + rel * 5)
-              const glowSpreadPx = Math.round(6 + rel * 10)
-              const markerOpacity = 0.65 + rel * 0.35
+              const cfg = MARKER_META[result.match_type]
+              const tickHeightPx = Math.round(10 + rel * 8)
+              const tickOpacity = 0.65 + rel * 0.35
 
               return (
                 <button
                   key={`${result.timestamp_sec}-${result.match_type}-${idx}`}
                   type="button"
-                  aria-label={`Jump to ${styleCfg.label} match at ${formatDuration(
+                  aria-label={`Jump to ${cfg.label} match at ${formatDuration(
                     result.timestamp_sec
                   )}`}
                   onPointerDown={(e) => e.stopPropagation()}
@@ -318,13 +300,11 @@ export function SemanticTimeline({
                   onMouseLeave={() => setHoveredResult(null)}
                   style={{
                     left: `${markerPct}%`,
-                    width: `${dotSizePx}px`,
-                    height: `${dotSizePx}px`,
-                    opacity: markerOpacity,
-                    backgroundColor: styleCfg.color,
-                    boxShadow: `0 0 ${glowSpreadPx}px ${styleCfg.glow}`,
+                    height: `${tickHeightPx}px`,
+                    opacity: tickOpacity,
+                    backgroundColor: cfg.color,
                   }}
-                  className="absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#0A0B0F] transition-transform hover:z-20 hover:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="absolute top-1/2 z-10 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-xs transition-transform hover:z-20 hover:scale-x-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E5E7EB]"
                 />
               )
             })}
@@ -332,7 +312,7 @@ export function SemanticTimeline({
           <span
             aria-hidden="true"
             style={{ left: `${progressPct}%` }}
-            className="pointer-events-none absolute top-1/2 z-20 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#0A0B0F] bg-foreground opacity-0 transition-opacity group-hover:opacity-100"
+            className="pointer-events-none absolute top-1/2 z-20 h-4 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-[#F59E0B]"
           />
         </div>
       </div>

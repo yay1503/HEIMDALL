@@ -89,16 +89,13 @@ export function TranscriptPanel({
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-2.5 p-4">
-        {Array.from({ length: 7 }).map((_, idx) => (
-          <div
-            key={idx}
-            className="flex items-start gap-3 rounded-lg border border-border bg-white/[0.02] p-3"
-          >
-            <Skeleton className="h-4 w-12 shrink-0" />
+      <div className="divide-y divide-[#1C1F26]">
+        {Array.from({ length: 8 }).map((_, idx) => (
+          <div key={idx} className="flex items-start gap-3 px-3.5 py-2.5">
+            <Skeleton className="h-3.5 w-11 shrink-0" />
             <div className="flex flex-1 flex-col gap-1.5">
-              <Skeleton className="h-3.5 w-full" />
-              <Skeleton className="h-3.5 w-4/5" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-3/4" />
             </div>
           </div>
         ))}
@@ -108,11 +105,11 @@ export function TranscriptPanel({
 
   if (isError) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="text-sm font-medium text-foreground">
+      <div className="flex flex-1 flex-col items-center justify-center gap-2.5 p-6 text-center">
+        <p className="text-xs font-medium text-[#E5E7EB]">
           Failed to load transcript
         </p>
-        <p className="max-w-xs text-xs text-muted-foreground">
+        <p className="max-w-xs font-mono text-[11px] text-[#6B7280]">
           {errorMessage ?? "Could not fetch transcript segments."}
         </p>
         <Button type="button" variant="outline" size="sm" onClick={onRetry}>
@@ -124,18 +121,14 @@ export function TranscriptPanel({
 
   if (segments.length === 0) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-2.5 p-6 text-center">
-        <div className="flex size-9 items-center justify-center rounded-lg border border-border bg-white/[0.04] text-muted-foreground">
-          <AudioLines className="size-4" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium text-foreground">
-            No transcript segments
-          </p>
-          <p className="max-w-xs text-xs text-muted-foreground">
-            No spoken audio segments were indexed for this video.
-          </p>
-        </div>
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
+        <AudioLines className="size-4 text-[#6B7280]" />
+        <p className="text-xs font-medium text-[#E5E7EB]">
+          No transcript segments
+        </p>
+        <p className="max-w-xs font-mono text-[11px] text-[#6B7280]">
+          No spoken audio segments were indexed for this asset.
+        </p>
       </div>
     )
   }
@@ -143,8 +136,8 @@ export function TranscriptPanel({
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       {isManualScrolling && activeIndex >= 0 && (
-        <div className="flex items-center justify-between gap-2 border-b border-border bg-[#0D0F16]/90 px-4 py-2 backdrop-blur-md">
-          <span className="font-mono text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 border-b border-[#1C1F26] bg-[#111318] px-3.5 py-1.5">
+          <span className="font-mono text-[10px] text-[#6B7280] uppercase">
             Auto-scroll paused
           </span>
           <Button
@@ -152,10 +145,10 @@ export function TranscriptPanel({
             variant="ghost"
             size="xs"
             onClick={handleResumeAutoScroll}
-            className="h-6 text-[11px] text-foreground"
+            className="h-6 font-mono text-[10px] text-[#F59E0B] hover:text-[#F59E0B]"
           >
             <LocateFixed data-icon="inline-start" />
-            <span>Follow</span>
+            <span>FOLLOW</span>
           </Button>
         </div>
       )}
@@ -165,12 +158,11 @@ export function TranscriptPanel({
         onWheel={markManualScroll}
         onTouchMove={markManualScroll}
         onPointerDown={(e) => {
-          // Detect dragging the container's scrollbar directly
           if (e.target === e.currentTarget) {
             markManualScroll()
           }
         }}
-        className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-4"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto"
       >
         {segments.map((segment, idx) => {
           const isActive = idx === activeIndex
@@ -181,19 +173,17 @@ export function TranscriptPanel({
               type="button"
               onClick={() => onSeekSegment(segment.start_sec)}
               className={cn(
-                "group flex w-full items-start gap-3 rounded-lg border border-transparent px-3 py-2 text-left transition-colors",
-                "hover:border-border hover:bg-white/[0.04]",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bifrost-cyan/70",
-                isActive &&
-                  "border-white/10 border-l-2 border-l-[#06B6D4] bg-white/[0.06]"
+                "group flex w-full items-start gap-3 border-b border-[#1C1F26] px-3.5 py-2 text-left transition-colors",
+                "hover:bg-[#14171F] focus-visible:bg-[#14171F] focus-visible:outline-none",
+                isActive && "border-l-2 border-l-[#F59E0B] bg-[#111318]"
               )}
             >
               <span
                 className={cn(
-                  "mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition-colors",
+                  "mt-0.5 shrink-0 font-mono text-[11px] tabular-nums",
                   isActive
-                    ? "bg-[#06B6D4]/15 font-medium text-[#67E8F9]"
-                    : "bg-white/[0.03] text-muted-foreground group-hover:text-foreground"
+                    ? "font-medium text-[#F59E0B]"
+                    : "text-[#6B7280] group-hover:text-[#E5E7EB]"
                 )}
               >
                 {formatDuration(segment.start_sec)}
@@ -201,10 +191,10 @@ export function TranscriptPanel({
 
               <p
                 className={cn(
-                  "text-xs leading-relaxed transition-colors",
+                  "text-xs leading-relaxed",
                   isActive
-                    ? "text-foreground"
-                    : "text-muted-foreground group-hover:text-foreground/90"
+                    ? "text-[#E5E7EB]"
+                    : "text-[#9CA3AF] group-hover:text-[#E5E7EB]"
                 )}
               >
                 {highlightQuery ? (

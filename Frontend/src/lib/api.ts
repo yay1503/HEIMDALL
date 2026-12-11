@@ -16,6 +16,7 @@ export interface VideoSummary {
   error_message: string | null
   created_at: string | null
   preview_thumbnails: string[]
+  frame_count?: number
 }
 
 export interface VideoDetail {
@@ -26,6 +27,7 @@ export interface VideoDetail {
   status: VideoStatus
   error_message: string | null
   created_at: string | null
+  frame_count?: number
 }
 
 export interface VideoSearchResult {

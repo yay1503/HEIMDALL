@@ -10,16 +10,35 @@ import {
 import { useState } from "react"
 import { useMatch, useNavigate } from "react-router-dom"
 
-import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { useUpload } from "@/components/upload/upload-context"
 import { useVideos, type VideoSummary } from "@/lib/api"
-import { formatDuration } from "@/lib/format"
+import { formatDuration, stripVideoExtension } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 interface CommandPaletteProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+}
+
+function StatusLed({ status }: { status: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "size-1.5 shrink-0 rounded-full",
+        status === "ready" && "bg-emerald-500",
+        (status === "processing" || status === "pending") &&
+          "animate-pulse bg-[#F59E0B]",
+        status === "failed" && "bg-red-500",
+        status !== "ready" &&
+          status !== "processing" &&
+          status !== "pending" &&
+          status !== "failed" &&
+          "bg-[#6B7280]"
+      )}
+    />
+  )
 }
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
@@ -59,36 +78,36 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="glass-card overflow-hidden border-white/15 bg-[#0D0F16]/95 p-0 backdrop-blur-xl sm:max-w-xl"
+        className="overflow-hidden rounded-sm border border-[#1C1F26] bg-[#111318] p-0 sm:max-w-xl"
       >
         <DialogTitle className="sr-only">Heimdall Command Palette</DialogTitle>
 
         <Command loop className="flex flex-col">
-          <div className="bifrost-ring flex items-center gap-2.5 border-b border-border bg-white/[0.02] px-3.5 py-2.5">
-            <Search className="size-4 shrink-0 text-muted-foreground" />
+          <div className="flex items-center gap-2.5 border-b border-[#1C1F26] bg-[#0A0B0E] px-3 py-2 focus-within:border-b-[#F59E0B]">
+            <Search className="size-3.5 shrink-0 text-[#6B7280]" />
             <Command.Input
               value={query}
               onValueChange={setQuery}
-              placeholder="Jump to a video, run semantic search, or upload..."
-              className="h-8 w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              placeholder="Jump to asset, search index, or ingest..."
+              className="h-7 w-full bg-transparent text-xs text-[#E5E7EB] placeholder:text-[#6B7280] focus:outline-none"
             />
-            <kbd className="hidden shrink-0 rounded border border-border bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
+            <kbd className="hidden shrink-0 rounded-sm border border-[#1C1F26] bg-[#111318] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#6B7280] sm:inline-block">
               ESC
             </kbd>
           </div>
 
-          <Command.List className="max-h-88 overflow-y-auto p-2">
-            <Command.Empty className="py-8 text-center text-xs text-muted-foreground">
+          <Command.List className="max-h-84 overflow-y-auto p-1.5">
+            <Command.Empty className="py-8 text-center font-mono text-xs text-[#6B7280]">
               {videosQuery.isError
-                ? "Backend offline — check API connection on port 8000."
-                : "No matching commands or videos."}
+                ? "API OFFLINE — CHECK BACKEND ON PORT 8000"
+                : "NO MATCHING ASSETS OR COMMANDS"}
             </Command.Empty>
 
             {trimmedQuery.length > 0 && (
               <Command.Group
                 forceMount
-                heading="Semantic Search"
-                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:uppercase"
+                heading="SEARCH"
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[#6B7280]"
               >
                 <Command.Item
                   forceMount
@@ -100,15 +119,15 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                       )
                     )
                   }
-                  className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs text-foreground aria-selected:bg-white/[0.07]"
+                  className="flex cursor-pointer items-center justify-between gap-3 rounded-sm px-2.5 py-1.5 text-xs text-[#E5E7EB] aria-selected:bg-[#1C1F26]"
                 >
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <Sparkles className="size-3.5 shrink-0 text-[#06B6D4]" />
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Sparkles className="size-3.5 shrink-0 text-[#F59E0B]" />
                     <span className="truncate">
-                      Search library for &ldquo;{trimmedQuery}&rdquo;
+                      Search Media Bin for &ldquo;{trimmedQuery}&rdquo;
                     </span>
                   </span>
-                  <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
+                  <ArrowRight className="size-3.5 shrink-0 text-[#6B7280]" />
                 </Command.Item>
 
                 {currentVideoId && (
@@ -124,59 +143,57 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                         )
                       )
                     }
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs text-foreground aria-selected:bg-white/[0.07]"
+                    className="flex cursor-pointer items-center justify-between gap-3 rounded-sm px-2.5 py-1.5 text-xs text-[#E5E7EB] aria-selected:bg-[#1C1F26]"
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <Search className="size-3.5 shrink-0 text-[#8B5CF6]" />
+                    <span className="flex min-w-0 items-center gap-2">
+                      <Search className="size-3.5 shrink-0 text-[#22D3EE]" />
                       <span className="truncate">
-                        Search this video for &ldquo;{trimmedQuery}&rdquo;
+                        Search active monitor for &ldquo;{trimmedQuery}&rdquo;
                       </span>
                     </span>
-                    <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
+                    <ArrowRight className="size-3.5 shrink-0 text-[#6B7280]" />
                   </Command.Item>
                 )}
               </Command.Group>
             )}
 
             <Command.Group
-              heading="Actions"
-              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:uppercase"
+              heading="COMMANDS"
+              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[#6B7280]"
             >
               <Command.Item
-                value="Upload video ingest"
+                value="Upload ingest media asset"
                 onSelect={() => runAndClose(openFilePicker)}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs text-foreground aria-selected:bg-white/[0.07]"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-sm px-2.5 py-1.5 text-xs text-[#E5E7EB] aria-selected:bg-[#1C1F26]"
               >
-                <span className="flex items-center gap-2.5">
-                  <Upload className="size-3.5 text-muted-foreground" />
-                  <span>Upload video</span>
+                <span className="flex items-center gap-2">
+                  <Upload className="size-3.5 text-[#6B7280]" />
+                  <span>Ingest video asset</span>
                 </span>
-                <span className="font-mono text-[10px] text-muted-foreground">
+                <span className="font-mono text-[10px] text-[#6B7280]">
                   MP4 / MOV / MKV / WEBM
                 </span>
               </Command.Item>
 
               <Command.Item
-                value="Go to Library home"
+                value="Media Bin Library home"
                 onSelect={() => runAndClose(() => navigate("/"))}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs text-foreground aria-selected:bg-white/[0.07]"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-sm px-2.5 py-1.5 text-xs text-[#E5E7EB] aria-selected:bg-[#1C1F26]"
               >
-                <span className="flex items-center gap-2.5">
-                  <Home className="size-3.5 text-muted-foreground" />
-                  <span>Library Home</span>
+                <span className="flex items-center gap-2">
+                  <Home className="size-3.5 text-[#6B7280]" />
+                  <span>Media Bin</span>
                 </span>
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  /
-                </span>
+                <span className="font-mono text-[10px] text-[#6B7280]">/</span>
               </Command.Item>
             </Command.Group>
 
             {videos.length > 0 && (
               <>
-                <Command.Separator className="my-1.5 h-px bg-border" />
+                <Command.Separator className="my-1 h-px bg-[#1C1F26]" />
                 <Command.Group
-                  heading="Videos"
-                  className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:uppercase"
+                  heading="ASSETS"
+                  className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[#6B7280]"
                 >
                   {videos.map((video) => {
                     const isFailed = video.status === "failed"
@@ -187,27 +204,22 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                         disabled={isFailed}
                         onSelect={() => handleSelectVideo(video)}
                         className={cn(
-                          "flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs text-foreground",
+                          "flex items-center justify-between gap-3 rounded-sm px-2.5 py-1.5 text-xs text-[#E5E7EB]",
                           isFailed
-                            ? "cursor-not-allowed opacity-50"
-                            : "cursor-pointer aria-selected:bg-white/[0.07]"
+                            ? "cursor-not-allowed opacity-45"
+                            : "cursor-pointer aria-selected:bg-[#1C1F26]"
                         )}
                       >
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <Film className="size-3.5 shrink-0 text-muted-foreground" />
-                          <span className="truncate">{video.filename}</span>
+                        <span className="flex min-w-0 items-center gap-2">
+                          <StatusLed status={video.status} />
+                          <Film className="size-3.5 shrink-0 text-[#6B7280]" />
+                          <span className="truncate">
+                            {stripVideoExtension(video.filename)}
+                          </span>
                         </span>
 
-                        <span className="flex shrink-0 items-center gap-2">
-                          <Badge
-                            variant={isFailed ? "destructive" : "outline"}
-                            className="font-mono text-[10px] uppercase"
-                          >
-                            {video.status}
-                          </Badge>
-                          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-                            {formatDuration(video.duration)}
-                          </span>
+                        <span className="flex shrink-0 items-center gap-2 font-mono text-[11px] tabular-nums text-[#6B7280]">
+                          <span>{formatDuration(video.duration)}</span>
                         </span>
                       </Command.Item>
                     )

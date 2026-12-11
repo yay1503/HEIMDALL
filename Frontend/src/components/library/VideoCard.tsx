@@ -1,11 +1,10 @@
 import { AlertCircle, Film, Trash2 } from "lucide-react"
-import { useEffect, useState, type MouseEvent } from "react"
+import { useRef, useState, type MouseEvent } from "react"
 import { Link } from "react-router-dom"
 
-import { Badge } from "@/components/ui/badge"
 import { useUpload } from "@/components/upload/upload-context"
 import { resolveMediaUrl, type VideoStatus, type VideoSummary } from "@/lib/api"
-import { formatDuration } from "@/lib/format"
+import { formatDuration, stripVideoExtension } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 interface VideoCardProps {
@@ -13,65 +12,52 @@ interface VideoCardProps {
   onRequestDelete?: (video: VideoSummary) => void
 }
 
-function StatusBadge({ status }: { status: VideoStatus }) {
-  if (status === "failed") {
-    return (
-      <Badge
-        variant="destructive"
-        className="font-mono text-[10px] tracking-wide uppercase"
-      >
-        failed
-      </Badge>
-    )
-  }
-
-  if (status === "ready") {
-    return (
-      <Badge
-        variant="secondary"
-        className="border border-white/10 bg-[#0A0B0F]/80 font-mono text-[10px] tracking-wide text-foreground uppercase backdrop-blur-md"
-      >
-        ready
-      </Badge>
-    )
-  }
-
+function StatusLed({ status }: { status: VideoStatus }) {
   return (
-    <Badge
-      variant="outline"
-      className="bg-[#0A0B0F]/80 font-mono text-[10px] tracking-wide text-muted-foreground uppercase backdrop-blur-md"
-    >
-      {status}
-    </Badge>
+    <span
+      aria-label={`Status: ${status}`}
+      className={cn(
+        "size-1.5 shrink-0 rounded-full",
+        status === "ready" && "bg-emerald-500",
+        (status === "processing" || status === "pending") &&
+          "animate-pulse bg-[#F59E0B]",
+        status === "failed" && "bg-red-500",
+        status !== "ready" &&
+          status !== "processing" &&
+          status !== "pending" &&
+          status !== "failed" &&
+          "bg-[#6B7280]"
+      )}
+    />
   )
 }
 
 export function VideoCard({ video, onRequestDelete }: VideoCardProps) {
   const { openVideoStatus } = useUpload()
+  const thumbRef = useRef<HTMLDivElement | null>(null)
+
   const thumbnails = (video.preview_thumbnails ?? [])
     .map((p) => resolveMediaUrl(p))
     .filter((url): url is string => Boolean(url))
 
-  const [isHovered, setIsHovered] = useState(false)
+  const [scrubRatio, setScrubRatio] = useState<number | null>(null)
   const [frameIndex, setFrameIndex] = useState(0)
 
-  useEffect(() => {
-    if (!isHovered || thumbnails.length <= 1) {
-      return
-    }
-    const timer = window.setInterval(() => {
-      setFrameIndex((prev) => (prev + 1) % thumbnails.length)
-    }, 600)
-
-    return () => window.clearInterval(timer)
-  }, [isHovered, thumbnails.length])
-
-  const handleMouseEnter = () => {
-    setIsHovered(true)
+  const handleThumbMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+    const el = thumbRef.current
+    if (!el || thumbnails.length === 0) return
+    const rect = el.getBoundingClientRect()
+    if (rect.width <= 0) return
+    const ratio = Math.min(
+      Math.max((event.clientX - rect.left) / rect.width, 0),
+      0.9999
+    )
+    setScrubRatio(ratio)
+    setFrameIndex(Math.floor(ratio * thumbnails.length))
   }
 
-  const handleMouseLeave = () => {
-    setIsHovered(false)
+  const handleThumbMouseLeave = () => {
+    setScrubRatio(null)
     setFrameIndex(0)
   }
 
@@ -85,108 +71,103 @@ export function VideoCard({ video, onRequestDelete }: VideoCardProps) {
   const isInProgress =
     video.status === "pending" || video.status === "processing"
   const activeSrc = thumbnails[frameIndex] ?? thumbnails[0] ?? null
+  const displayTitle = stripVideoExtension(video.filename)
 
-  const cardContent = (
+  const telemetryText =
+    video.status === "failed" && video.error_message
+      ? video.error_message
+      : typeof video.frame_count === "number"
+        ? `${formatDuration(video.duration)} · ${video.frame_count} FRM`
+        : formatDuration(video.duration)
+
+  const cardBody = (
     <article
       className={cn(
-        "glass-card flex h-full flex-col overflow-hidden rounded-xl transition-colors",
+        "flex h-full flex-col overflow-hidden rounded-sm border border-[#1C1F26] bg-[#111318] transition-colors",
         isReady || isInProgress
-          ? "group-hover:border-white/15 group-hover:bg-white/[0.045]"
-          : "opacity-85 group-hover:border-white/12"
+          ? "group-hover:border-[#2C313C] group-hover:bg-[#14171F]"
+          : "opacity-85"
       )}
     >
-      <div className="relative aspect-video w-full overflow-hidden border-b border-border bg-black/40">
+      <div
+        ref={thumbRef}
+        onMouseMove={handleThumbMouseMove}
+        onMouseLeave={handleThumbMouseLeave}
+        className="relative aspect-video w-full overflow-hidden border-b border-[#1C1F26] bg-[#050507]"
+      >
         {activeSrc ? (
           <img
             src={activeSrc}
-            alt={video.filename}
+            alt={displayTitle}
             loading="lazy"
-            className="size-full object-cover transition-opacity duration-200"
+            className="size-full object-cover"
           />
         ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground">
+          <div className="flex size-full flex-col items-center justify-center gap-1.5 text-[#6B7280]">
             {video.status === "failed" ? (
-              <AlertCircle className="size-5 text-destructive" />
+              <AlertCircle className="size-4 text-red-500" />
             ) : (
-              <Film className="size-5 opacity-70" />
+              <Film className="size-4 opacity-70" />
             )}
-            <span className="font-mono text-[11px] uppercase tracking-wider">
-              {video.status === "failed" ? "Ingestion failed" : "No preview yet"}
+            <span className="font-mono text-[10px] tracking-wider uppercase">
+              {video.status === "failed" ? "FAILED" : video.status}
             </span>
           </div>
         )}
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-2.5">
-          <StatusBadge status={video.status} />
-          <span className="rounded-md border border-white/10 bg-[#0A0B0F]/80 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-foreground backdrop-blur-md">
-            {formatDuration(video.duration)}
-          </span>
-        </div>
-
-        {isHovered && thumbnails.length > 1 && (
-          <div className="pointer-events-none absolute inset-x-2.5 bottom-2 flex gap-1">
-            {thumbnails.map((_, idx) => (
-              <span
-                key={idx}
-                className={cn(
-                  "h-0.5 flex-1 rounded-full transition-colors",
-                  idx === frameIndex ? "bg-foreground/90" : "bg-white/25"
-                )}
-              />
-            ))}
-          </div>
+        {scrubRatio !== null && thumbnails.length > 0 && (
+          <span
+            aria-hidden="true"
+            style={{ left: `${scrubRatio * 100}%` }}
+            className="pointer-events-none absolute inset-y-0 z-10 w-px bg-[#F59E0B]"
+          />
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-1.5 p-3.5 pr-11">
-        <h3
-          title={video.filename}
-          className="truncate text-sm font-medium text-foreground"
-        >
-          {video.filename}
-        </h3>
+      <div className="flex flex-col gap-1 px-3 py-2.5">
+        <div className="flex items-center gap-2">
+          <StatusLed status={video.status} />
+          <h3
+            title={video.filename}
+            className="truncate text-xs font-medium text-[#E5E7EB]"
+          >
+            {displayTitle}
+          </h3>
+        </div>
 
-        {video.status === "failed" && video.error_message ? (
-          <p className="line-clamp-1 text-xs text-destructive">
-            {video.error_message}
-          </p>
-        ) : (
-          <p className="font-mono text-[11px] text-muted-foreground">
-            {isReady
-              ? "Indexed · Click to watch"
-              : isInProgress
-                ? "Indexing · Click for live progress"
-                : `Status: ${video.status}`}
-          </p>
-        )}
+        <p
+          title={telemetryText}
+          className={cn(
+            "truncate pl-3.5 font-mono text-[11px] tabular-nums",
+            video.status === "failed" ? "text-red-400" : "text-[#6B7280]"
+          )}
+        >
+          {telemetryText}
+        </p>
       </div>
     </article>
   )
 
   return (
-    <div
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      className="group relative h-full"
-    >
+    <div className="group relative h-full">
       {isReady ? (
         <Link
           to={`/watch/${encodeURIComponent(video.id)}`}
-          className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bifrost-violet/70"
+          className="block h-full rounded-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F59E0B]"
         >
-          {cardContent}
+          {cardBody}
         </Link>
       ) : isInProgress ? (
         <button
           type="button"
           onClick={() => openVideoStatus(video.id, video.filename)}
-          className="block h-full w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bifrost-cyan/70"
+          className="block h-full w-full rounded-sm text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F59E0B]"
         >
-          {cardContent}
+          {cardBody}
         </button>
       ) : (
         <div aria-disabled="true" className="h-full cursor-default">
-          {cardContent}
+          {cardBody}
         </div>
       )}
 
@@ -195,15 +176,15 @@ export function VideoCard({ video, onRequestDelete }: VideoCardProps) {
           type="button"
           onClick={handleDeleteClick}
           aria-label={`Delete ${video.filename}`}
-          title="Delete video"
+          title="Delete asset"
           className={cn(
-            "absolute right-3 bottom-3 z-10 inline-flex size-7 items-center justify-center rounded-lg border border-transparent text-muted-foreground opacity-0 transition-all",
+            "absolute top-2 right-2 z-20 inline-flex size-6 items-center justify-center rounded-sm border border-[#1C1F26] bg-[#0A0B0E]/90 text-[#6B7280] opacity-0 transition-opacity",
             "group-hover:opacity-100 focus-visible:opacity-100",
-            "hover:border-destructive/30 hover:bg-destructive/12 hover:text-destructive",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/60"
+            "hover:border-red-500/50 hover:text-red-400",
+            "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-red-500"
           )}
         >
-          <Trash2 className="size-3.5" />
+          <Trash2 className="size-3" />
         </button>
       )}
     </div>

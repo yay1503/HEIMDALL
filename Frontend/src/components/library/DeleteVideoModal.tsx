@@ -43,19 +43,19 @@ export function DeleteVideoModal({ video, onClose }: DeleteVideoModalProps) {
     <Dialog open={Boolean(video)} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={!deleteMutation.isPending}
-        className="border border-white/10 bg-[#0A0B0F]/95 backdrop-blur-xl sm:max-w-md"
+        className="rounded-sm border border-[#1C1F26] bg-[#111318] sm:max-w-md"
       >
         <DialogHeader>
           <div className="flex items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-destructive/30 bg-destructive/10 text-destructive">
-              <AlertTriangle className="size-4" />
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-sm border border-red-500/30 bg-red-500/10 text-red-400">
+              <AlertTriangle className="size-3.5" />
             </div>
-            <DialogTitle className="text-sm font-semibold text-foreground">
-              Delete video permanently?
+            <DialogTitle className="text-sm font-semibold text-[#E5E7EB]">
+              Delete asset permanently?
             </DialogTitle>
           </div>
-          <DialogDescription className="pt-1 text-xs leading-relaxed text-muted-foreground">
-            <span className="font-medium text-foreground">
+          <DialogDescription className="pt-1 text-xs leading-relaxed text-[#6B7280]">
+            <span className="font-medium text-[#E5E7EB]">
               {video?.filename}
             </span>{" "}
             and all of its frame embeddings, transcript embeddings, and
@@ -64,12 +64,12 @@ export function DeleteVideoModal({ video, onClose }: DeleteVideoModalProps) {
         </DialogHeader>
 
         {errorMessage && (
-          <div className="rounded-lg border border-destructive/35 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          <div className="rounded-sm border border-red-500/35 bg-red-500/10 px-3 py-2 font-mono text-[11px] text-red-400">
             {errorMessage}
           </div>
         )}
 
-        <DialogFooter className="border-white/10 bg-white/[0.02]">
+        <DialogFooter className="border-[#1C1F26] bg-[#0A0B0E]">
           <Button
             type="button"
             variant="outline"
@@ -85,10 +85,10 @@ export function DeleteVideoModal({ video, onClose }: DeleteVideoModalProps) {
             size="sm"
             disabled={deleteMutation.isPending}
             onClick={handleConfirmDelete}
-            className="border border-destructive/40 bg-destructive text-white hover:bg-destructive/90"
+            className="border border-red-500/50 bg-red-600 text-white hover:bg-red-500"
           >
             <Trash2 data-icon="inline-start" />
-            <span>{deleteMutation.isPending ? "Deleting..." : "Delete Video"}</span>
+            <span>{deleteMutation.isPending ? "Deleting..." : "Delete Asset"}</span>
           </Button>
         </DialogFooter>
       </DialogContent>

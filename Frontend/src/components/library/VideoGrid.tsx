@@ -25,28 +25,30 @@ export function VideoGrid({
   const [videoToDelete, setVideoToDelete] = useState<VideoSummary | null>(null)
 
   return (
-    <section aria-label="Video library" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex items-center gap-2.5">
-          <h2 className="text-sm font-medium text-foreground">Library</h2>
+    <section aria-label="Media Bin" className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3 border-b border-[#1C1F26] pb-2.5">
+        <div className="flex items-center gap-3">
+          <h2 className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#E5E7EB] uppercase">
+            MEDIA BIN
+          </h2>
           {!isLoading && !isError && (
-            <span className="font-mono text-xs tabular-nums text-muted-foreground">
-              {videos.length} {videos.length === 1 ? "video" : "videos"}
+            <span className="font-mono text-[11px] tabular-nums text-[#6B7280] uppercase">
+              {videos.length} {videos.length === 1 ? "ASSET" : "ASSETS"}
             </span>
           )}
         </div>
       </div>
 
       {isLoading && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, idx) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, idx) => (
             <div
               key={idx}
-              className="glass-card flex flex-col gap-3 rounded-xl p-3"
+              className="flex flex-col overflow-hidden rounded-sm border border-[#1C1F26] bg-[#111318]"
             >
-              <Skeleton className="aspect-video w-full rounded-lg" />
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="aspect-video w-full rounded-none" />
+              <div className="flex flex-col gap-1.5 px-3 py-2.5">
+                <Skeleton className="h-3.5 w-2/3" />
                 <Skeleton className="h-3 w-1/3" />
               </div>
             </div>
@@ -55,11 +57,11 @@ export function VideoGrid({
       )}
 
       {!isLoading && isError && (
-        <div className="glass-card flex flex-col items-center justify-center gap-3 rounded-xl p-8 text-center">
-          <p className="text-sm font-medium text-foreground">
-            Could not load video library
+        <div className="flex flex-col items-center justify-center gap-3 rounded-sm border border-[#1C1F26] bg-[#111318] p-8 text-center">
+          <p className="text-xs font-medium text-[#E5E7EB]">
+            Could not load Media Bin
           </p>
-          <p className="max-w-md text-xs text-muted-foreground">
+          <p className="max-w-md font-mono text-[11px] text-[#6B7280]">
             {errorMessage ??
               "Verify that the Heimdall backend is running on port 8000."}
           </p>
@@ -70,24 +72,21 @@ export function VideoGrid({
       )}
 
       {!isLoading && !isError && videos.length === 0 && (
-        <div className="glass-card flex flex-col items-center justify-center gap-3 rounded-xl p-10 text-center">
-          <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-white/4 text-muted-foreground">
-            <Film className="size-5" />
-          </div>
+        <div className="flex flex-col items-center justify-center gap-2.5 rounded-sm border border-[#1C1F26] bg-[#111318] p-12 text-center">
+          <Film className="size-5 text-[#6B7280]" />
           <div className="flex flex-col gap-1">
-            <p className="text-sm font-medium text-foreground">
-              No videos indexed yet
+            <p className="text-xs font-medium text-[#E5E7EB]">
+              Media Bin is empty
             </p>
-            <p className="max-w-md text-xs text-muted-foreground">
-              Upload a video from the top bar to begin extracting frames and
-              transcripts.
+            <p className="font-mono text-[11px] text-[#6B7280]">
+              Drop a video anywhere or click Upload to begin indexing.
             </p>
           </div>
         </div>
       )}
 
       {!isLoading && !isError && videos.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {videos.map((video) => (
             <VideoCard
               key={video.id}

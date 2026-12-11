@@ -4,7 +4,6 @@ import { AlertCircle, ArrowUpRight, Check, Film } from "lucide-react"
 import { useEffect, useMemo, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -15,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { queryKeys, useVideoStatus, type VideoStatus } from "@/lib/api"
+import { stripVideoExtension } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 interface IngestionModalProps {
@@ -29,7 +29,7 @@ interface IngestionModalProps {
 const STAGES = [
   {
     title: "Queued",
-    description: "Video uploaded and scheduled for worker processing",
+    description: "Asset uploaded and scheduled for worker processing",
   },
   {
     title: "Extracting keyframes & audio",
@@ -88,12 +88,14 @@ export function IngestionModal({
     ? "pending"
     : (statusData?.status ?? "pending")
   const progressText = isUploading
-    ? "Uploading file to Watchtower..."
+    ? "Uploading file to Media Bin..."
     : (statusData?.progress ?? "Queued")
   const isReady = status === "ready"
   const isFailed = Boolean(uploadError) || status === "failed"
   const errorMessage =
-    uploadError ?? statusData?.error_message ?? (status === "failed" ? progressText : null)
+    uploadError ??
+    statusData?.error_message ??
+    (status === "failed" ? progressText : null)
 
   useEffect(() => {
     if (isReady && videoId && invalidatedReadyForRef.current !== videoId) {
@@ -107,7 +109,6 @@ export function IngestionModal({
     return resolveStepIndex(status, progressText)
   }, [isUploading, status, progressText])
 
-  // Progress fill ratio along the vertical connector (0..100%)
   const lineFillPct = isReady
     ? 100
     : Math.min(Math.max((activeStep / (STAGES.length - 1)) * 100, 0), 100)
@@ -120,55 +121,56 @@ export function IngestionModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-card border-white/12 bg-[#0D0F16]/95 backdrop-blur-xl sm:max-w-md">
+      <DialogContent className="rounded-sm border border-[#1C1F26] bg-[#111318] sm:max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="flex size-7 items-center justify-center rounded-md border border-border bg-white/[0.04] text-muted-foreground">
+            <div className="flex size-7 items-center justify-center rounded-sm border border-[#1C1F26] bg-[#0A0B0E] text-[#6B7280]">
               <Film className="size-3.5" />
             </div>
-            <DialogTitle className="truncate pr-6 text-sm font-semibold text-foreground">
-              {filename ?? "Video Ingestion"}
+            <DialogTitle className="truncate pr-6 text-xs font-semibold text-[#E5E7EB]">
+              {filename ? stripVideoExtension(filename) : "Asset Ingestion"}
             </DialogTitle>
           </div>
           <DialogDescription className="flex items-center gap-2 pt-0.5 font-mono text-[11px]">
-            <Badge
-              variant={isFailed ? "destructive" : "outline"}
-              className="font-mono text-[10px] uppercase"
+            <span
+              className={cn(
+                "rounded-sm border border-[#1C1F26] bg-[#0A0B0E] px-1.5 py-0.5 text-[10px] uppercase",
+                isFailed
+                  ? "text-red-400"
+                  : isReady
+                    ? "text-emerald-400"
+                    : "text-[#F59E0B]"
+              )}
             >
               {isFailed ? "failed" : status}
-            </Badge>
-            <span className="truncate text-muted-foreground">{progressText}</span>
+            </span>
+            <span className="truncate text-[#6B7280]">{progressText}</span>
           </DialogDescription>
         </DialogHeader>
 
         {errorMessage ? (
-          <div className="flex items-start gap-3 rounded-xl border border-destructive/35 bg-destructive/10 p-3.5">
-            <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
+          <div className="flex items-start gap-2.5 rounded-sm border border-red-500/35 bg-red-500/10 p-3">
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-red-400" />
             <div className="flex flex-col gap-1">
-              <p className="text-xs font-medium text-foreground">
+              <p className="text-xs font-medium text-[#E5E7EB]">
                 Ingestion failed
               </p>
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="font-mono text-[11px] leading-relaxed text-[#9CA3AF]">
                 {errorMessage}
               </p>
             </div>
           </div>
         ) : (
           <div className="relative flex flex-col gap-5 py-2 pl-1">
-            {/* Vertical background rail + animated gradient line */}
             <div
               aria-hidden="true"
-              className="absolute top-5 bottom-5 left-[15px] w-px bg-white/10"
+              className="absolute top-5 bottom-5 left-[15px] w-px bg-[#1C1F26]"
             >
               <motion.div
                 initial={{ height: "0%" }}
                 animate={{ height: `${lineFillPct}%` }}
-                transition={{ duration: 0.4, ease: "easeOut" }}
-                className="w-full origin-top"
-                style={{
-                  background:
-                    "linear-gradient(180deg, #8B5CF6 0%, #06B6D4 55%, #F59E0B 100%)",
-                }}
+                transition={{ duration: 0.35, ease: "easeOut" }}
+                className="w-full origin-top bg-[#F59E0B]"
               />
             </div>
 
@@ -183,28 +185,20 @@ export function IngestionModal({
                 >
                   <div
                     className={cn(
-                      "relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] transition-colors",
+                      "relative z-10 flex size-6 shrink-0 items-center justify-center rounded-sm border font-mono text-[11px] tabular-nums transition-colors",
                       isCompleted &&
-                        "border-[#06B6D4]/50 bg-[#0D0F16] text-[#67E8F9]",
+                        "border-emerald-500/50 bg-[#0A0B0E] text-emerald-400",
                       isCurrent &&
-                        "bifrost-ring border-transparent bg-[#0D0F16] text-foreground",
+                        "border-[#F59E0B] bg-[#0A0B0E] text-[#F59E0B]",
                       !isCompleted &&
                         !isCurrent &&
-                        "border-white/12 bg-[#0D0F16] text-muted-foreground"
+                        "border-[#1C1F26] bg-[#0A0B0E] text-[#6B7280]"
                     )}
                   >
                     {isCompleted ? (
                       <Check className="size-3.5" />
                     ) : isCurrent ? (
-                      <motion.span
-                        animate={{ scale: [1, 1.35, 1], opacity: [0.75, 1, 0.75] }}
-                        transition={{
-                          duration: 1.5,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        }}
-                        className="size-2 rounded-full bg-[#06B6D4]"
-                      />
+                      <span className="size-1.5 animate-pulse rounded-full bg-[#F59E0B]" />
                     ) : (
                       <span>{idx + 1}</span>
                     )}
@@ -213,15 +207,15 @@ export function IngestionModal({
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
                     <p
                       className={cn(
-                        "text-xs font-medium transition-colors",
+                        "text-xs font-medium",
                         isCompleted || isCurrent
-                          ? "text-foreground"
-                          : "text-muted-foreground"
+                          ? "text-[#E5E7EB]"
+                          : "text-[#6B7280]"
                       )}
                     >
                       {stage.title}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="font-mono text-[10px] text-[#6B7280]">
                       {isCurrent ? progressText : stage.description}
                     </p>
                   </div>
@@ -231,10 +225,10 @@ export function IngestionModal({
           </div>
         )}
 
-        <DialogFooter className="border-white/10 bg-white/[0.02]">
+        <DialogFooter className="border-[#1C1F26] bg-[#0A0B0E]">
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={() => onOpenChange(false)}
           >
@@ -246,9 +240,9 @@ export function IngestionModal({
               type="button"
               size="sm"
               onClick={handleOpenWatch}
-              className="bifrost-ring bg-white/[0.08] text-foreground hover:bg-white/[0.12]"
+              className="font-mono text-xs font-semibold uppercase"
             >
-              <span>Watch &amp; Search</span>
+              <span>Open Monitor</span>
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           )}
