@@ -171,7 +171,7 @@ export function SemanticTimeline({
   return (
     <div className="glass-card flex flex-col gap-2.5 rounded-xl px-4 py-3">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 font-mono text-xs">
+        <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
           <span className="font-medium text-foreground">
             {formatDuration(currentTime)}
           </span>
@@ -251,7 +251,7 @@ export function SemanticTimeline({
                 />
               </div>
             )}
-            <div className="flex items-center justify-between gap-2 px-1.5 py-1 font-mono text-[10px]">
+            <div className="flex items-center justify-between gap-2 px-1.5 py-1 font-mono text-[10px] tabular-nums">
               <span className="font-medium text-foreground">
                 {formatDuration(hoverState.timeSec)}
               </span>

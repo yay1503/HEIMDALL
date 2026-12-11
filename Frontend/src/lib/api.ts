@@ -105,7 +105,14 @@ export function resolveMediaUrl(path: string | null | undefined): string | null 
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
-  const response = await fetch(url)
+  let response: Response
+  try {
+    response = await fetch(url)
+  } catch {
+    throw new Error(
+      `Cannot reach Heimdall API at ${API_BASE_URL}. Verify the backend server is running.`
+    )
+  }
   if (!response.ok) {
     let detail = `Request failed (${response.status})`
     try {
@@ -195,10 +202,17 @@ export async function uploadVideo(file: File): Promise<UploadVideoResponse> {
   const formData = new FormData()
   formData.append("file", file)
 
-  const response = await fetch(`${API_BASE_URL}/videos/upload`, {
-    method: "POST",
-    body: formData,
-  })
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}/videos/upload`, {
+      method: "POST",
+      body: formData,
+    })
+  } catch {
+    throw new Error(
+      `Cannot reach Heimdall API at ${API_BASE_URL}. Verify the backend server is running.`
+    )
+  }
   if (!response.ok) {
     let detail = `Upload failed (${response.status})`
     try {

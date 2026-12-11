@@ -190,7 +190,7 @@ export function TranscriptPanel({
             >
               <span
                 className={cn(
-                  "mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] transition-colors",
+                  "mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition-colors",
                   isActive
                     ? "bg-[#06B6D4]/15 font-medium text-[#67E8F9]"
                     : "bg-white/[0.03] text-muted-foreground group-hover:text-foreground"

@@ -113,7 +113,7 @@ export function VideoCard({ video }: VideoCardProps) {
 
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-2.5">
           <StatusBadge status={video.status} />
-          <span className="rounded-md border border-white/10 bg-[#0A0B0F]/80 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground backdrop-blur-md">
+          <span className="rounded-md border border-white/10 bg-[#0A0B0F]/80 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-foreground backdrop-blur-md">
             {formatDuration(video.duration)}
           </span>
         </div>

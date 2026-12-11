@@ -102,7 +102,7 @@ export function WatchSearchPanel({
   return (
     <aside
       aria-label="In-video search and transcript"
-      className="glass-card flex flex-col overflow-hidden rounded-xl lg:h-[calc(100vh-8rem)]"
+      className="glass-card flex flex-col overflow-hidden rounded-xl lg:h-[calc(100vh-10rem)]"
     >
       <div className="flex flex-col gap-3 border-b border-border p-4">
         <form onSubmit={handleSubmit}>

@@ -1,7 +1,8 @@
 import { Search, Upload } from "lucide-react"
-import { useCallback, useEffect } from "react"
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { Link, Outlet } from "react-router-dom"
 
+import { CommandPalette } from "@/components/layout/CommandPalette"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -16,39 +17,26 @@ interface AppShellProps {
 }
 
 export function AppShell({ onOpenSearch, onOpenUpload }: AppShellProps) {
-  const navigate = useNavigate()
-  const location = useLocation()
   const { openFilePicker } = useUpload()
+  const [commandOpen, setCommandOpen] = useState(false)
 
   const handleOpenUpload = onOpenUpload ?? openFilePicker
-
-  const handleOpenSearch = useCallback(() => {
-    if (onOpenSearch) {
-      onOpenSearch()
-      return
-    }
-    const targetInput = (document.getElementById("watch-search-input") ??
-      document.getElementById("library-hero-search")) as HTMLInputElement | null
-    if (targetInput) {
-      targetInput.focus()
-      targetInput.select()
-      return
-    }
-    if (location.pathname !== "/") {
-      navigate("/?focus=search")
-    }
-  }, [location.pathname, navigate, onOpenSearch])
+  const handleOpenCommand = onOpenSearch ?? (() => setCommandOpen(true))
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
-        handleOpenSearch()
+        if (onOpenSearch) {
+          onOpenSearch()
+        } else {
+          setCommandOpen((prev) => !prev)
+        }
       }
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [handleOpenSearch])
+  }, [onOpenSearch])
 
   return (
     <div className="relative flex min-h-screen flex-col bg-background text-foreground">
@@ -73,7 +61,7 @@ export function AppShell({ onOpenSearch, onOpenUpload }: AppShellProps) {
                 render={
                   <button
                     type="button"
-                    onClick={handleOpenSearch}
+                    onClick={handleOpenCommand}
                     className="glass-card inline-flex h-8 items-center gap-3 rounded-lg px-3 text-xs text-muted-foreground transition-colors hover:border-white/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bifrost-cyan/70"
                   />
                 }
@@ -87,7 +75,7 @@ export function AppShell({ onOpenSearch, onOpenUpload }: AppShellProps) {
                 </kbd>
               </TooltipTrigger>
               <TooltipContent side="bottom">
-                <span>Quick semantic search</span>
+                <span>Open command palette (⌘K)</span>
               </TooltipContent>
             </Tooltip>
 
@@ -116,6 +104,8 @@ export function AppShell({ onOpenSearch, onOpenUpload }: AppShellProps) {
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-8 sm:px-6 lg:px-8">
         <Outlet />
       </main>
+
+      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
     </div>
   )
 }

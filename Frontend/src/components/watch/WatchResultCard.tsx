@@ -86,6 +86,7 @@ export function WatchResultCard({
   return (
     <motion.button
       type="button"
+      data-result-index={index}
       onClick={() => onSelect(result)}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
@@ -119,10 +120,10 @@ export function WatchResultCard({
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 py-0.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="rounded border border-border bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] font-medium text-foreground">
+            <span className="rounded border border-border bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-foreground">
               {formatDuration(result.timestamp_sec)}
             </span>
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
               {formatScore(result.score)}
             </span>
           </div>

@@ -175,7 +175,7 @@ export function SearchResultsGrid({
                     )}
 
                     <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-2.5">
-                      <span className="rounded-md border border-white/10 bg-[#0A0B0F]/80 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground backdrop-blur-md">
+                      <span className="rounded-md border border-white/10 bg-[#0A0B0F]/80 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-foreground backdrop-blur-md">
                         {formatDuration(result.timestamp_sec)}
                       </span>
                       <MatchBadge matchType={result.match_type} />
@@ -202,7 +202,7 @@ export function SearchResultsGrid({
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 border-t border-border pt-2 font-mono text-[11px] text-muted-foreground">
+                    <div className="flex items-center justify-between gap-2 border-t border-border pt-2 font-mono text-[11px] tabular-nums text-muted-foreground">
                       <span>
                         {formatDuration(result.start_sec)} &ndash; {formatDuration(result.end_sec)}
                       </span>
