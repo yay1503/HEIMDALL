@@ -3,20 +3,20 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-sm border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "te-inset group/button inline-flex shrink-0 items-center justify-center rounded-sm border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:border-[#FF4D00] focus-visible:ring-1 focus-visible:ring-[#FF4D00] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "bg-[#FF4D00] text-[#0D0D0F] font-semibold hover:bg-[#FF4D00]/90",
         outline:
-          "border-border bg-[#111318] text-foreground hover:border-[#2C313C] hover:bg-[#161922] aria-expanded:bg-[#161922]",
+          "border-[#242429] bg-[#18181D] text-[#F2F2F3] hover:border-[#FF4D00] hover:bg-[#1E1E24] aria-expanded:bg-[#1E1E24]",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[#1E222D] aria-expanded:bg-secondary",
+          "border-[#242429] bg-[#131317] text-[#F2F2F3] hover:bg-[#18181D] aria-expanded:bg-[#18181D]",
         ghost:
-          "hover:bg-[#161922] hover:text-foreground aria-expanded:bg-[#161922]",
+          "shadow-none hover:bg-[#18181D] hover:text-[#F2F2F3] aria-expanded:bg-[#18181D]",
         destructive:
           "bg-destructive/15 text-destructive border-destructive/40 hover:bg-destructive/25 focus-visible:border-destructive focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "shadow-none text-[#FF4D00] underline-offset-4 hover:underline",
       },
       size: {
         default:

@@ -25,3 +25,19 @@ export function formatScore(score: number): string {
 export function stripVideoExtension(filename: string): string {
   return filename.replace(/\.(mp4|mkv|mov|webm|avi|m4v)$/i, "")
 }
+
+export function cleanVideoTitle(filename: string): string {
+  const withoutExt = stripVideoExtension(filename)
+  const cleaned = withoutExt
+    .replace(
+      /^(?:vidssave\.com|y2mate\.com|savefrom\.net|ssyoutube\.com)[\s._-]*/i,
+      ""
+    )
+    .replace(/_/g, " ")
+    .replace(/(?:\s*[\[(]?\b(?:2160p|1080p|720p|480p|360p|4k|8k)\b[\])]?)+/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/[\s._\-–—|]+$/g, "")
+    .replace(/^[\s._\-–—|]+/g, "")
+    .trim()
+  return cleaned || withoutExt || filename
+}

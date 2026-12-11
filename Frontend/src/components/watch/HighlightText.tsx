@@ -37,7 +37,7 @@ export function HighlightText({ text, query }: HighlightTextProps) {
         tokens.lowerSet.has(part.toLowerCase()) ? (
           <mark
             key={idx}
-            className="rounded-xs bg-[#F59E0B]/20 px-0.5 font-medium text-[#E5E7EB]"
+            className="rounded-xs bg-[#FF4D00]/20 px-0.5 font-medium text-[#FF8552]"
           >
             {part}
           </mark>

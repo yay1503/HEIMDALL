@@ -87,35 +87,35 @@ export function WatchSearchPanel({
   return (
     <aside
       aria-label="Asset inspector"
-      className="flex h-full min-h-0 flex-col bg-[#0E1015]"
+      className="flex h-full min-h-0 flex-col bg-[#0F0F13]"
     >
       <Tabs
         value={activeTab}
         onValueChange={(value) => setActiveTab(value as RightPanelTab)}
-        className="shrink-0 gap-0 border-b border-[#1C1F26]"
+        className="shrink-0 gap-0 border-b border-[#242429]"
       >
         <TabsList
           variant="line"
-          className="grid h-10 w-full grid-cols-2 gap-0 rounded-none bg-[#0A0B0E] p-0"
+          className="grid h-10 w-full grid-cols-2 gap-0 rounded-none bg-[#0D0D0F] p-0"
         >
           <TabsTrigger
             value="results"
-            className="h-full rounded-none border-r border-[#1C1F26] font-mono text-[11px] font-semibold tracking-[0.12em] text-[#6B7280] uppercase after:bottom-0 after:h-[2px] after:bg-[#F59E0B] data-active:bg-[#0E1015] data-active:text-[#E5E7EB]"
+            className="h-full rounded-none border-r border-[#242429] font-mono text-[11px] font-semibold tracking-[0.12em] text-[#71717A] uppercase after:bottom-0 after:h-[2px] after:bg-[#FF4D00] data-active:bg-[#0F0F13] data-active:text-[#F2F2F3]"
           >
             <span>SEARCH</span>
             {submittedQuery && !isLoading && !isError && (
-              <span className="ml-1.5 font-mono text-[10px] tabular-nums text-[#F59E0B]">
+              <span className="ml-1.5 font-mono text-[10px] tabular-nums text-[#FF4D00]">
                 {results.length}
               </span>
             )}
           </TabsTrigger>
           <TabsTrigger
             value="transcript"
-            className="h-full rounded-none font-mono text-[11px] font-semibold tracking-[0.12em] text-[#6B7280] uppercase after:bottom-0 after:h-[2px] after:bg-[#F59E0B] data-active:bg-[#0E1015] data-active:text-[#E5E7EB]"
+            className="h-full rounded-none font-mono text-[11px] font-semibold tracking-[0.12em] text-[#71717A] uppercase after:bottom-0 after:h-[2px] after:bg-[#FF4D00] data-active:bg-[#0F0F13] data-active:text-[#F2F2F3]"
           >
             <span>TRANSCRIPT</span>
             {segments.length > 0 && (
-              <span className="ml-1.5 font-mono text-[10px] tabular-nums text-[#6B7280]">
+              <span className="ml-1.5 font-mono text-[10px] tabular-nums text-[#71717A]">
                 {segments.length}
               </span>
             )}
@@ -124,10 +124,10 @@ export function WatchSearchPanel({
       </Tabs>
 
       {activeTab === "results" && (
-        <div className="flex shrink-0 flex-col gap-2 border-b border-[#1C1F26] bg-[#0E1015] p-3">
+        <div className="flex shrink-0 flex-col gap-2 border-b border-[#242429] bg-[#0F0F13] p-3">
           <form onSubmit={handleSubmit} className="flex items-center gap-2">
-            <div className="flex flex-1 items-center rounded-sm border border-[#1C1F26] bg-[#111318] transition-colors focus-within:border-[#F59E0B]">
-              <Search className="ml-2.5 size-3.5 shrink-0 text-[#6B7280]" />
+            <div className="te-inset flex flex-1 items-center rounded-sm border border-[#242429] bg-[#131317] transition-colors focus-within:border-[#FF4D00]">
+              <Search className="ml-2.5 size-3.5 shrink-0 text-[#71717A]" />
               <input
                 id="watch-search-input"
                 type="text"
@@ -140,7 +140,7 @@ export function WatchSearchPanel({
                     : "Waiting for asset indexing..."
                 }
                 aria-label="Search inside this asset"
-                className="h-7 w-full bg-transparent px-2 text-xs text-[#E5E7EB] placeholder:text-[#6B7280] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-7 w-full bg-transparent px-2 text-xs text-[#F2F2F3] placeholder:text-[#71717A] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               />
 
               {inputValue.length > 0 && (
@@ -148,7 +148,7 @@ export function WatchSearchPanel({
                   type="button"
                   onClick={onClear}
                   aria-label="Clear search"
-                  className="mr-1 inline-flex size-5 items-center justify-center rounded-sm text-[#6B7280] hover:text-[#E5E7EB]"
+                  className="mr-1 inline-flex size-5 items-center justify-center rounded-sm text-[#71717A] hover:text-[#F2F2F3]"
                 >
                   <X className="size-3" />
                 </button>
@@ -157,7 +157,7 @@ export function WatchSearchPanel({
               <div
                 role="tablist"
                 aria-label="Search modality"
-                className="flex shrink-0 items-center border-l border-[#1C1F26] px-1"
+                className="flex shrink-0 items-center gap-0.5 border-l border-[#242429] px-1"
               >
                 {MODE_OPTIONS.map((option) => {
                   const isSelected = mode === option.value
@@ -171,8 +171,8 @@ export function WatchSearchPanel({
                       className={cn(
                         "rounded-sm px-1.5 py-0.5 font-mono text-[10px] font-medium transition-colors",
                         isSelected
-                          ? "bg-[#F59E0B]/15 text-[#F59E0B]"
-                          : "text-[#6B7280] hover:text-[#E5E7EB]"
+                          ? "bg-[#FF4D00] font-semibold text-[#0D0D0F]"
+                          : "text-[#71717A] hover:bg-[#18181D] hover:text-[#F2F2F3]"
                       )}
                     >
                       {option.label}
@@ -211,10 +211,10 @@ export function WatchSearchPanel({
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           {!isVideoReady && (
             <div className="flex flex-1 flex-col items-center justify-center gap-1.5 p-6 text-center">
-              <p className="font-mono text-xs font-medium text-[#E5E7EB] uppercase">
+              <p className="font-mono text-xs font-medium text-[#F2F2F3] uppercase">
                 STATUS: {videoStatus}
               </p>
-              <p className="max-w-xs text-xs text-[#6B7280]">
+              <p className="max-w-xs text-xs text-[#71717A]">
                 In-asset search activates once frame and transcript indexing
                 completes.
               </p>
@@ -223,11 +223,11 @@ export function WatchSearchPanel({
 
           {isVideoReady && !submittedQuery && (
             <div className="flex flex-1 flex-col items-center justify-center gap-1.5 p-6 text-center">
-              <p className="font-mono text-[11px] tracking-wider text-[#E5E7EB] uppercase">
+              <p className="font-mono text-[11px] tracking-wider text-[#F2F2F3] uppercase">
                 READY FOR QUERY
               </p>
-              <p className="max-w-xs text-xs text-[#6B7280]">
-                Press <kbd className="font-mono text-[#E5E7EB]">/</kbd> to focus
+              <p className="max-w-xs text-xs text-[#71717A]">
+                Press <kbd className="font-mono text-[#F2F2F3]">/</kbd> to focus
                 and jump directly to matching frames or dialogue.
               </p>
             </div>
@@ -236,10 +236,10 @@ export function WatchSearchPanel({
           {isVideoReady &&
             submittedQuery &&
             (isLoading || (isFetching && results.length === 0)) && (
-              <div className="divide-y divide-[#1C1F26]">
+              <div className="divide-y divide-[#242429]">
                 {Array.from({ length: 6 }).map((_, idx) => (
                   <div key={idx} className="flex items-start gap-3 px-3.5 py-2.5">
-                    <Skeleton className="aspect-video w-28 shrink-0 rounded-sm" />
+                    <Skeleton className="aspect-video w-28 shrink-0 rounded-sm bg-[#050507]" />
                     <div className="flex flex-1 flex-col gap-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <Skeleton className="h-3.5 w-20" />
@@ -255,10 +255,10 @@ export function WatchSearchPanel({
 
           {isVideoReady && submittedQuery && !isLoading && isError && (
             <div className="flex flex-1 flex-col items-center justify-center gap-2.5 p-6 text-center">
-              <p className="text-xs font-medium text-[#E5E7EB]">
+              <p className="text-xs font-medium text-[#F2F2F3]">
                 Search failed
               </p>
-              <p className="max-w-xs font-mono text-[11px] text-[#6B7280]">
+              <p className="max-w-xs font-mono text-[11px] text-[#71717A]">
                 {errorMessage ?? "Could not run search for this asset."}
               </p>
               <Button type="button" variant="outline" size="sm" onClick={onRetry}>
@@ -274,11 +274,11 @@ export function WatchSearchPanel({
             !isError &&
             results.length === 0 && (
               <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-                <SearchX className="size-4 text-[#6B7280]" />
-                <p className="text-xs font-medium text-[#E5E7EB]">
+                <SearchX className="size-4 text-[#71717A]" />
+                <p className="text-xs font-medium text-[#F2F2F3]">
                   No hits for &ldquo;{submittedQuery}&rdquo;
                 </p>
-                <p className="font-mono text-[11px] text-[#6B7280]">
+                <p className="font-mono text-[11px] text-[#71717A]">
                   Try another query or switch HYB / VIS / AUD above.
                 </p>
               </div>
@@ -307,27 +307,6 @@ export function WatchSearchPanel({
             )}
         </div>
       )}
-
-      <div
-        aria-label="Keyboard shortcuts"
-        className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#1C1F26] bg-[#0A0B0E] px-3.5 py-1.5 font-mono text-[10px] tabular-nums text-[#6B7280]"
-      >
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>
-            <kbd className="text-[#E5E7EB]">/</kbd> search
-          </span>
-          <span>
-            <kbd className="text-[#E5E7EB]">Space</kbd> play/pause
-          </span>
-          <span>
-            <kbd className="text-[#E5E7EB]">J</kbd>/
-            <kbd className="text-[#E5E7EB]">K</kbd> next/prev
-          </span>
-        </div>
-        <span>
-          <kbd className="text-[#E5E7EB]">⌘K</kbd> palette
-        </span>
-      </div>
     </aside>
   )
 }

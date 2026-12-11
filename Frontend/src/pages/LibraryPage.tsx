@@ -1,3 +1,4 @@
+import { useCallback } from "react"
 import { useSearchParams } from "react-router-dom"
 
 import { SearchResultsGrid } from "@/components/library/SearchResultsGrid"
@@ -23,11 +24,11 @@ export function LibraryPage() {
     top_k: 12,
   })
 
-  const handleClear = () => {
+  const handleClear = useCallback(() => {
     const next = new URLSearchParams(searchParams)
     next.delete("q")
     setSearchParams(next, { replace: true })
-  }
+  }, [searchParams, setSearchParams])
 
   return (
     <div className="flex flex-1 flex-col gap-6">

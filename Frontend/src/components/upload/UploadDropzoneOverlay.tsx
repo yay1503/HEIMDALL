@@ -96,34 +96,34 @@ export function UploadDropzoneOverlay({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0B0E]/85 p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0D0F]/85 p-6 backdrop-blur-xs"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.15 }}
-            className="flex w-full max-w-md flex-col items-center gap-4 rounded-sm border border-[#F59E0B] bg-[#111318] p-10 text-center"
+            className="te-inset flex w-full max-w-md flex-col items-center gap-4 rounded-sm border border-[#FF4D00] bg-[#18181D] p-10 text-center"
           >
-            <div className="flex size-10 items-center justify-center rounded-sm border border-[#1C1F26] bg-[#0A0B0E] text-[#F59E0B]">
+            <div className="te-inset flex size-10 items-center justify-center rounded-sm border border-[#242429] bg-[#131317] text-[#FF4D00]">
               <UploadCloud className="size-5" />
             </div>
 
             <div className="flex flex-col gap-1">
-              <p className="text-sm font-semibold text-[#E5E7EB]">
-                Drop asset to ingest into Media Bin
+              <p className="text-sm font-semibold text-[#F2F2F3]">
+                Drop 35mm roll / asset to ingest
               </p>
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-xs text-[#71717A]">
                 Extracts keyframes, CLIP visual vectors, and Whisper transcript
                 segments.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-1.5 font-mono text-[10px] text-[#6B7280]">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 font-mono text-[10px] text-[#71717A]">
               {SUPPORTED_VIDEO_EXTENSIONS.map((ext) => (
                 <span
                   key={ext}
-                  className="rounded-sm border border-[#1C1F26] bg-[#0A0B0E] px-2 py-0.5 uppercase"
+                  className="rounded-sm border border-[#242429] bg-[#131317] px-2 py-0.5 uppercase"
                 >
                   {ext.replace(".", "")}
                 </span>

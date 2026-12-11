@@ -27,12 +27,12 @@ function AudioWaveformPlaceholder() {
           <span
             key={idx}
             style={{ height: `${heightPct}%` }}
-            className="w-0.5 bg-[#A78BFA]/55"
+            className="w-0.5 bg-[#9CA3AF]/60"
           />
         ))}
       </div>
-      <span className="inline-flex items-center gap-1 font-mono text-[9px] tracking-wider text-[#6B7280] uppercase">
-        <AudioLines className="size-2.5 text-[#A78BFA]" />
+      <span className="inline-flex items-center gap-1 font-mono text-[9px] tracking-wider text-[#9CA3AF] uppercase">
+        <AudioLines className="size-2.5 text-[#9CA3AF]" />
         <span>AUD</span>
       </span>
     </div>
@@ -41,21 +41,21 @@ function AudioWaveformPlaceholder() {
 
 const MATCH_META: Record<
   MatchType,
-  { dotClass: string; textClass: string; label: string }
+  { badgeClass: string; dotClass: string; label: string }
 > = {
   both: {
-    dotClass: "bg-[#F59E0B]",
-    textClass: "text-[#F59E0B]",
+    badgeClass: "border-[#FF4D00] bg-[#FF4D00]/10 text-[#FF4D00]",
+    dotClass: "bg-[#FF4D00]",
     label: "BOTH",
   },
   visual: {
-    dotClass: "bg-[#22D3EE]",
-    textClass: "text-[#22D3EE]",
+    badgeClass: "border-[#242429] bg-[#131317] text-[#F2F2F3]",
+    dotClass: "bg-[#F2F2F3]",
     label: "VIS",
   },
   audio: {
-    dotClass: "bg-[#A78BFA]",
-    textClass: "text-[#A78BFA]",
+    badgeClass: "border-[#242429] bg-[#131317] text-[#9CA3AF]",
+    dotClass: "bg-[#9CA3AF]",
     label: "AUD",
   },
 }
@@ -76,12 +76,12 @@ export function WatchResultCard({
       data-result-index={index}
       onClick={() => onSelect(result)}
       className={cn(
-        "group flex w-full items-start gap-3 border-b border-[#1C1F26] px-3.5 py-2.5 text-left transition-colors",
-        "hover:bg-[#14171F] focus-visible:bg-[#14171F] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#F59E0B]",
-        isActive && "border-l-2 border-l-[#F59E0B] bg-[#111318]"
+        "group flex w-full items-start gap-3 border-b border-[#242429] px-3.5 py-2.5 text-left transition-colors",
+        "hover:bg-[#16161C] focus-visible:bg-[#16161C] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF4D00]",
+        isActive && "border-l-2 border-l-[#FF4D00] bg-[#16161C]"
       )}
     >
-      <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-sm border border-[#1C1F26] bg-[#050507]">
+      <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-sm border border-[#242429] bg-[#050507] group-hover:border-[#FF4D00]">
         {thumbUrl ? (
           <img
             src={thumbUrl}
@@ -94,44 +94,36 @@ export function WatchResultCard({
         )}
 
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">
-          <Play className="size-3.5 fill-[#E5E7EB] text-[#E5E7EB]" />
+          <Play className="size-3.5 fill-[#F2F2F3] text-[#F2F2F3]" />
         </div>
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums">
-            <span
-              className={cn(
-                "font-medium",
-                isActive ? "text-[#F59E0B]" : "text-[#E5E7EB]"
-              )}
-            >
+            <span className="font-medium text-[#FF4D00]">
               {formatDuration(result.timestamp_sec)}
             </span>
-            <span className="text-[#6B7280]">{formatScore(result.score)}</span>
+            <span className="text-[#71717A]">{formatScore(result.score)}</span>
           </div>
 
           <span
             className={cn(
-              "inline-flex items-center gap-1 font-mono text-[10px]",
-              meta.textClass
+              "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[9px] font-medium tracking-wider uppercase",
+              meta.badgeClass
             )}
           >
-            <span
-              aria-hidden="true"
-              className={cn("size-1.5 rounded-full", meta.dotClass)}
-            />
+            <span aria-hidden="true" className={cn("size-1", meta.dotClass)} />
             <span>{meta.label}</span>
           </span>
         </div>
 
         {result.text ? (
-          <p className="line-clamp-2 text-xs leading-relaxed text-[#9CA3AF]">
+          <p className="line-clamp-2 text-xs leading-relaxed text-[#A1A1AA]">
             <HighlightText text={result.text} query={query} />
           </p>
         ) : (
-          <p className="font-mono text-[10px] text-[#6B7280]">
+          <p className="font-mono text-[10px] text-[#71717A]">
             Visual frame match · {formatDuration(result.timestamp_sec)}
           </p>
         )}

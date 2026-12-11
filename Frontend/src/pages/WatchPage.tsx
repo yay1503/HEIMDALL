@@ -15,7 +15,7 @@ import {
   type SearchMode,
   type VideoSearchResult,
 } from "@/lib/api"
-import { formatDuration, stripVideoExtension } from "@/lib/format"
+import { cleanVideoTitle, formatDuration } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 function parseSearchMode(raw: string | null): SearchMode {
@@ -236,192 +236,232 @@ export function WatchPage() {
       : (video?.duration ?? 0)
   const isVideoFailed = video?.status === "failed"
   const frames = framesQuery.data?.frames ?? []
-  const displayTitle = video ? stripVideoExtension(video.filename) : videoId
+  const segments = transcriptQuery.data?.segments ?? []
+  const displayTitle = video ? cleanVideoTitle(video.filename) : videoId
 
   return (
-    <div className="grid h-full min-h-0 w-full grid-cols-1 lg:grid-cols-[64fr_36fr]">
-      <section
-        aria-label="Program monitor"
-        className="flex min-h-0 flex-col border-[#1C1F26] lg:border-r"
-      >
-        <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-[#1C1F26] bg-[#0A0B0E] px-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link
-              to="/"
-              className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#6B7280] transition-colors hover:text-[#E5E7EB]"
-            >
-              <ArrowLeft className="size-3.5" />
-              <span>MEDIA BIN</span>
-            </Link>
+    <div className="flex h-full min-h-0 w-full flex-col">
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:h-[calc(100vh-80px)] lg:flex-none lg:grid-cols-[64fr_36fr]">
+        <section
+          aria-label="Program monitor"
+          className="flex min-h-0 flex-col border-[#242429] lg:border-r"
+        >
+          <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-[#242429] bg-[#0D0D0F] px-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <Link
+                to="/"
+                className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#71717A] transition-colors hover:text-[#F2F2F3]"
+              >
+                <ArrowLeft className="size-3.5" />
+                <span>CONTACT SHEET</span>
+              </Link>
 
-            <span aria-hidden="true" className="h-3.5 w-px bg-[#1C1F26]" />
+              <span aria-hidden="true" className="h-3.5 w-px bg-[#242429]" />
 
-            {videoQuery.isLoading ? (
-              <Skeleton className="h-3.5 w-44" />
-            ) : (
-              <div className="flex min-w-0 items-center gap-2">
-                {video && (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "size-1.5 shrink-0 rounded-full",
-                      video.status === "ready" && "bg-emerald-500",
-                      (video.status === "processing" ||
-                        video.status === "pending") &&
-                        "animate-pulse bg-[#F59E0B]",
-                      video.status === "failed" && "bg-red-500"
-                    )}
-                  />
+              {videoQuery.isLoading ? (
+                <Skeleton className="h-3.5 w-44" />
+              ) : (
+                <div className="flex min-w-0 items-center gap-2">
+                  {video && (
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "size-1.5 shrink-0",
+                        video.status === "ready" && "bg-emerald-500",
+                        (video.status === "processing" ||
+                          video.status === "pending") &&
+                          "animate-pulse bg-[#FF4D00]",
+                        video.status === "failed" && "bg-red-500"
+                      )}
+                    />
+                  )}
+                  <h1
+                    title={video?.filename ?? videoId}
+                    className="truncate text-xs font-medium text-[#F2F2F3]"
+                  >
+                    {displayTitle}
+                  </h1>
+                </div>
+              )}
+            </div>
+
+            {video && (
+              <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] tabular-nums text-[#71717A]">
+                {parsedT !== null && (
+                  <span className="hidden text-[#FF4D00] sm:inline">
+                    IN {formatDuration(parsedT)}
+                  </span>
                 )}
-                <h1
-                  title={video?.filename ?? videoId}
-                  className="truncate text-xs font-medium text-[#E5E7EB]"
-                >
-                  {displayTitle}
-                </h1>
+                <span>
+                  {formatDuration(effectiveDuration || video.duration)}
+                  {frames.length > 0 ? ` · ${frames.length} FRM` : ""}
+                </span>
               </div>
             )}
           </div>
 
-          {video && (
-            <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] tabular-nums text-[#6B7280]">
-              {parsedT !== null && (
-                <span className="hidden sm:inline">
-                  IN {formatDuration(parsedT)}
-                </span>
+          <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#050507] p-3 lg:p-4">
+            <div className="flex h-full w-full items-center justify-center overflow-hidden border border-[#242429] bg-[#050507]">
+              {videoQuery.isLoading && (
+                <Skeleton className="h-full w-full rounded-none bg-[#131317]" />
               )}
-              <span>
-                {formatDuration(effectiveDuration || video.duration)}
-                {frames.length > 0 ? ` · ${frames.length} FRM` : ""}
-              </span>
+
+              {!videoQuery.isLoading && videoQuery.isError && (
+                <div className="flex flex-col items-center justify-center gap-2.5 p-6 text-center">
+                  <AlertCircle className="size-5 text-red-500" />
+                  <p className="text-xs font-medium text-[#F2F2F3]">
+                    Could not load asset
+                  </p>
+                  <p className="max-w-md font-mono text-[11px] text-[#71717A]">
+                    {videoQuery.error instanceof Error
+                      ? videoQuery.error.message
+                      : "Video not found or backend unavailable."}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void videoQuery.refetch()}
+                  >
+                    Retry
+                  </Button>
+                </div>
+              )}
+
+              {!videoQuery.isLoading && !videoQuery.isError && isVideoFailed && (
+                <div className="flex flex-col items-center justify-center gap-2.5 p-6 text-center">
+                  <AlertCircle className="size-5 text-red-500" />
+                  <p className="text-xs font-medium text-[#F2F2F3]">
+                    Asset ingestion failed
+                  </p>
+                  <p className="max-w-md font-mono text-[11px] text-[#71717A]">
+                    {video.error_message ??
+                      "An unexpected error occurred during ingestion."}
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    render={<Link to="/" />}
+                    nativeButton={false}
+                  >
+                    Return to Contact Sheet
+                  </Button>
+                </div>
+              )}
+
+              {!videoQuery.isLoading &&
+                !videoQuery.isError &&
+                !isVideoFailed &&
+                videoUrl && (
+                  <video
+                    ref={videoRef}
+                    key={videoUrl}
+                    src={videoUrl}
+                    controls
+                    preload="metadata"
+                    onLoadedMetadata={handleLoadedMetadata}
+                    onDurationChange={(e) => {
+                      const dur = e.currentTarget.duration
+                      if (Number.isFinite(dur) && dur > 0) {
+                        setPlayerDuration(dur)
+                      }
+                    }}
+                    onTimeUpdate={(e) =>
+                      setCurrentTime(e.currentTarget.currentTime)
+                    }
+                    className="max-h-full w-full bg-[#050507] object-contain outline-none"
+                  />
+                )}
+
+              {!videoQuery.isLoading &&
+                !videoQuery.isError &&
+                !isVideoFailed &&
+                !videoUrl && (
+                  <div className="flex flex-col items-center justify-center gap-2 text-[#71717A]">
+                    <Film className="size-5 opacity-70" />
+                    <p className="font-mono text-[11px]">STREAM UNAVAILABLE</p>
+                  </div>
+                )}
             </div>
-          )}
-        </div>
+          </div>
 
-        <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#050507]">
-          {videoQuery.isLoading && (
-            <Skeleton className="h-full w-full rounded-none bg-[#090A0E]" />
-          )}
+          <SemanticTimeline
+            currentTime={currentTime}
+            duration={effectiveDuration}
+            frames={frames}
+            results={searchResults}
+            onSeek={(ts) => seekTo(ts, false)}
+            onSelectResult={handleSelectResult}
+          />
+        </section>
 
-          {!videoQuery.isLoading && videoQuery.isError && (
-            <div className="flex flex-col items-center justify-center gap-2.5 p-6 text-center">
-              <AlertCircle className="size-5 text-red-500" />
-              <p className="text-xs font-medium text-[#E5E7EB]">
-                Could not load asset
-              </p>
-              <p className="max-w-md font-mono text-[11px] text-[#6B7280]">
-                {videoQuery.error instanceof Error
-                  ? videoQuery.error.message
-                  : "Video not found or backend unavailable."}
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => void videoQuery.refetch()}
-              >
-                Retry
-              </Button>
-            </div>
-          )}
-
-          {!videoQuery.isLoading && !videoQuery.isError && isVideoFailed && (
-            <div className="flex flex-col items-center justify-center gap-2.5 p-6 text-center">
-              <AlertCircle className="size-5 text-red-500" />
-              <p className="text-xs font-medium text-[#E5E7EB]">
-                Asset ingestion failed
-              </p>
-              <p className="max-w-md font-mono text-[11px] text-[#6B7280]">
-                {video.error_message ??
-                  "An unexpected error occurred during ingestion."}
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                render={<Link to="/" />}
-                nativeButton={false}
-              >
-                Return to Media Bin
-              </Button>
-            </div>
-          )}
-
-          {!videoQuery.isLoading &&
-            !videoQuery.isError &&
-            !isVideoFailed &&
-            videoUrl && (
-              <video
-                ref={videoRef}
-                key={videoUrl}
-                src={videoUrl}
-                controls
-                preload="metadata"
-                onLoadedMetadata={handleLoadedMetadata}
-                onDurationChange={(e) => {
-                  const dur = e.currentTarget.duration
-                  if (Number.isFinite(dur) && dur > 0) {
-                    setPlayerDuration(dur)
-                  }
-                }}
-                onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                className="max-h-full w-full bg-[#050507] object-contain outline-none"
-              />
-            )}
-
-          {!videoQuery.isLoading &&
-            !videoQuery.isError &&
-            !isVideoFailed &&
-            !videoUrl && (
-              <div className="flex flex-col items-center justify-center gap-2 text-[#6B7280]">
-                <Film className="size-5 opacity-70" />
-                <p className="font-mono text-[11px]">STREAM UNAVAILABLE</p>
-              </div>
-            )}
-        </div>
-
-        <SemanticTimeline
-          currentTime={currentTime}
-          duration={effectiveDuration}
-          frames={frames}
+        <WatchSearchPanel
+          inputValue={inputValue}
+          onInputChange={setInputValue}
+          submittedQuery={submittedQuery}
+          mode={mode}
+          onModeChange={handleModeChange}
+          onSubmit={handleSubmit}
+          onClear={handleClear}
           results={searchResults}
-          onSeek={(ts) => seekTo(ts, false)}
+          isLoading={searchQuery.isLoading}
+          isFetching={searchQuery.isFetching}
+          isError={searchQuery.isError}
+          errorMessage={
+            searchQuery.error instanceof Error
+              ? searchQuery.error.message
+              : undefined
+          }
+          onRetry={() => void searchQuery.refetch()}
           onSelectResult={handleSelectResult}
+          activeTimestamp={activeTimestamp}
+          videoStatus={video?.status}
+          segments={segments}
+          isTranscriptLoading={transcriptQuery.isLoading}
+          isTranscriptError={transcriptQuery.isError}
+          transcriptErrorMessage={
+            transcriptQuery.error instanceof Error
+              ? transcriptQuery.error.message
+              : undefined
+          }
+          onRetryTranscript={() => void transcriptQuery.refetch()}
+          currentTime={currentTime}
+          onSeekSegment={handleSeekSegment}
         />
-      </section>
+      </div>
 
-      <WatchSearchPanel
-        inputValue={inputValue}
-        onInputChange={setInputValue}
-        submittedQuery={submittedQuery}
-        mode={mode}
-        onModeChange={handleModeChange}
-        onSubmit={handleSubmit}
-        onClear={handleClear}
-        results={searchResults}
-        isLoading={searchQuery.isLoading}
-        isFetching={searchQuery.isFetching}
-        isError={searchQuery.isError}
-        errorMessage={
-          searchQuery.error instanceof Error
-            ? searchQuery.error.message
-            : undefined
-        }
-        onRetry={() => void searchQuery.refetch()}
-        onSelectResult={handleSelectResult}
-        activeTimestamp={activeTimestamp}
-        videoStatus={video?.status}
-        segments={transcriptQuery.data?.segments ?? []}
-        isTranscriptLoading={transcriptQuery.isLoading}
-        isTranscriptError={transcriptQuery.isError}
-        transcriptErrorMessage={
-          transcriptQuery.error instanceof Error
-            ? transcriptQuery.error.message
-            : undefined
-        }
-        onRetryTranscript={() => void transcriptQuery.refetch()}
-        currentTime={currentTime}
-        onSeekSegment={handleSeekSegment}
-      />
+      <footer
+        aria-label="Telemetry and keyboard shortcuts"
+        className="flex h-7 shrink-0 items-center justify-between gap-4 border-t border-[#242429] bg-[#0D0D0F] px-4 font-mono text-[10px] tabular-nums text-[#71717A]"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="truncate">
+            TC <span className="text-[#F2F2F3]">{formatDuration(currentTime)}</span>
+          </span>
+          <span className="hidden sm:inline">
+            FRM {frames.length}
+          </span>
+          <span className="hidden sm:inline">
+            SEG {segments.length}
+          </span>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-3">
+          <span>
+            <kbd className="text-[#F2F2F3]">/</kbd> search
+          </span>
+          <span>
+            <kbd className="text-[#F2F2F3]">Space</kbd> play/pause
+          </span>
+          <span className="hidden sm:inline">
+            <kbd className="text-[#F2F2F3]">J</kbd>/
+            <kbd className="text-[#F2F2F3]">K</kbd> next/prev
+          </span>
+          <span className="hidden md:inline">
+            <kbd className="text-[#F2F2F3]">⌘K</kbd> palette
+          </span>
+        </div>
+      </footer>
     </div>
   )
 }
