@@ -43,9 +43,9 @@ interface WatchSearchPanelProps {
 }
 
 const MODE_OPTIONS: Array<{ value: SearchMode; label: string }> = [
-  { value: "hybrid", label: "HYB" },
-  { value: "visual", label: "VIS" },
-  { value: "audio", label: "AUD" },
+  { value: "hybrid", label: "Hybrid" },
+  { value: "visual", label: "Visual" },
+  { value: "audio", label: "Audio" },
 ]
 
 export function WatchSearchPanel({
@@ -86,7 +86,7 @@ export function WatchSearchPanel({
 
   return (
     <aside
-      aria-label="Asset inspector"
+      aria-label="Video inspector"
       className="flex h-full min-h-0 flex-col bg-[#0F0F13]"
     >
       <Tabs
@@ -96,26 +96,26 @@ export function WatchSearchPanel({
       >
         <TabsList
           variant="line"
-          className="grid h-10 w-full grid-cols-2 gap-0 rounded-none bg-[#0D0D0F] p-0"
+          className="grid h-11 w-full grid-cols-2 gap-0 rounded-none bg-[#0D0D0F] p-0"
         >
           <TabsTrigger
             value="results"
-            className="h-full rounded-none border-r border-[#242429] font-mono text-[11px] font-semibold tracking-[0.12em] text-[#71717A] uppercase after:bottom-0 after:h-[2px] after:bg-[#FF4D00] data-active:bg-[#0F0F13] data-active:text-[#F2F2F3]"
+            className="h-full rounded-none border-r border-[#242429] font-sans text-xs font-medium text-[#71717A] after:bottom-0 after:h-[2px] after:bg-[#FF4D00] data-active:bg-[#0F0F13] data-active:text-[#F2F2F3]"
           >
-            <span>SEARCH</span>
+            <span>Search</span>
             {submittedQuery && !isLoading && !isError && (
-              <span className="ml-1.5 font-mono text-[10px] tabular-nums text-[#FF4D00]">
+              <span className="ml-1.5 font-mono text-[11px] tabular-nums text-[#FF4D00]">
                 {results.length}
               </span>
             )}
           </TabsTrigger>
           <TabsTrigger
             value="transcript"
-            className="h-full rounded-none font-mono text-[11px] font-semibold tracking-[0.12em] text-[#71717A] uppercase after:bottom-0 after:h-[2px] after:bg-[#FF4D00] data-active:bg-[#0F0F13] data-active:text-[#F2F2F3]"
+            className="h-full rounded-none font-sans text-xs font-medium text-[#71717A] after:bottom-0 after:h-[2px] after:bg-[#FF4D00] data-active:bg-[#0F0F13] data-active:text-[#F2F2F3]"
           >
-            <span>TRANSCRIPT</span>
+            <span>Transcript</span>
             {segments.length > 0 && (
-              <span className="ml-1.5 font-mono text-[10px] tabular-nums text-[#71717A]">
+              <span className="ml-1.5 font-mono text-[11px] tabular-nums text-[#71717A]">
                 {segments.length}
               </span>
             )}
@@ -136,10 +136,10 @@ export function WatchSearchPanel({
                 disabled={!isVideoReady}
                 placeholder={
                   isVideoReady
-                    ? "Query frames or dialogue..."
-                    : "Waiting for asset indexing..."
+                    ? "Search frames or spoken lines..."
+                    : "Waiting for video indexing..."
                 }
-                aria-label="Search inside this asset"
+                aria-label="Search inside this video"
                 className="h-7 w-full bg-transparent px-2 text-xs text-[#F2F2F3] placeholder:text-[#71717A] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               />
 
@@ -169,9 +169,9 @@ export function WatchSearchPanel({
                       aria-selected={isSelected}
                       onClick={() => onModeChange(option.value)}
                       className={cn(
-                        "rounded-sm px-1.5 py-0.5 font-mono text-[10px] font-medium transition-colors",
+                        "rounded-sm px-1.5 py-0.5 font-sans text-[11px] font-medium transition-colors",
                         isSelected
-                          ? "bg-[#FF4D00] font-semibold text-[#0D0D0F]"
+                          ? "bg-[#FF4D00] text-[#0D0D0F]"
                           : "text-[#71717A] hover:bg-[#18181D] hover:text-[#F2F2F3]"
                       )}
                     >
@@ -188,9 +188,9 @@ export function WatchSearchPanel({
               disabled={
                 !isVideoReady || inputValue.trim().length === 0 || isFetching
               }
-              className="h-7 shrink-0 rounded-sm px-2.5 font-mono text-[11px] font-semibold uppercase"
+              className="h-7 shrink-0 rounded-sm px-2.5 font-sans text-xs font-medium"
             >
-              <span>{isFetching ? "..." : "GO"}</span>
+              <span>{isFetching ? "..." : "Go"}</span>
             </Button>
           </form>
         </div>
@@ -211,11 +211,11 @@ export function WatchSearchPanel({
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           {!isVideoReady && (
             <div className="flex flex-1 flex-col items-center justify-center gap-1.5 p-6 text-center">
-              <p className="font-mono text-xs font-medium text-[#F2F2F3] uppercase">
-                STATUS: {videoStatus}
+              <p className="font-sans text-xs font-medium text-[#F2F2F3]">
+                Status: {videoStatus}
               </p>
               <p className="max-w-xs text-xs text-[#71717A]">
-                In-asset search activates once frame and transcript indexing
+                In-video search activates once frame and transcript indexing
                 completes.
               </p>
             </div>
@@ -223,8 +223,8 @@ export function WatchSearchPanel({
 
           {isVideoReady && !submittedQuery && (
             <div className="flex flex-1 flex-col items-center justify-center gap-1.5 p-6 text-center">
-              <p className="font-mono text-[11px] tracking-wider text-[#F2F2F3] uppercase">
-                READY FOR QUERY
+              <p className="font-sans text-xs font-medium text-[#F2F2F3]">
+                Search inside this video
               </p>
               <p className="max-w-xs text-xs text-[#71717A]">
                 Press <kbd className="font-mono text-[#F2F2F3]">/</kbd> to focus
@@ -243,7 +243,7 @@ export function WatchSearchPanel({
                     <div className="flex flex-1 flex-col gap-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <Skeleton className="h-3.5 w-20" />
-                        <Skeleton className="h-3 w-8" />
+                        <Skeleton className="h-3 w-10" />
                       </div>
                       <Skeleton className="h-3 w-full" />
                       <Skeleton className="h-3 w-2/3" />
@@ -258,8 +258,8 @@ export function WatchSearchPanel({
               <p className="text-xs font-medium text-[#F2F2F3]">
                 Search failed
               </p>
-              <p className="max-w-xs font-mono text-[11px] text-[#71717A]">
-                {errorMessage ?? "Could not run search for this asset."}
+              <p className="max-w-xs text-xs text-[#71717A]">
+                {errorMessage ?? "Could not run search for this video."}
               </p>
               <Button type="button" variant="outline" size="sm" onClick={onRetry}>
                 Retry
@@ -276,10 +276,10 @@ export function WatchSearchPanel({
               <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
                 <SearchX className="size-4 text-[#71717A]" />
                 <p className="text-xs font-medium text-[#F2F2F3]">
-                  No hits for &ldquo;{submittedQuery}&rdquo;
+                  No matches for &ldquo;{submittedQuery}&rdquo;
                 </p>
-                <p className="font-mono text-[11px] text-[#71717A]">
-                  Try another query or switch HYB / VIS / AUD above.
+                <p className="text-xs text-[#71717A]">
+                  Try another query or switch Hybrid / Visual / Audio above.
                 </p>
               </div>
             )}

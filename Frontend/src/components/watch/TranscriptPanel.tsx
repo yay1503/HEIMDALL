@@ -109,7 +109,7 @@ export function TranscriptPanel({
         <p className="text-xs font-medium text-[#F2F2F3]">
           Failed to load transcript
         </p>
-        <p className="max-w-xs font-mono text-[11px] text-[#71717A]">
+        <p className="max-w-xs text-xs text-[#71717A]">
           {errorMessage ?? "Could not fetch transcript segments."}
         </p>
         <Button type="button" variant="outline" size="sm" onClick={onRetry}>
@@ -126,8 +126,8 @@ export function TranscriptPanel({
         <p className="text-xs font-medium text-[#F2F2F3]">
           No transcript segments
         </p>
-        <p className="max-w-xs font-mono text-[11px] text-[#71717A]">
-          No spoken audio segments were indexed for this asset.
+        <p className="max-w-xs text-xs text-[#71717A]">
+          No spoken audio segments were indexed for this video.
         </p>
       </div>
     )
@@ -137,7 +137,7 @@ export function TranscriptPanel({
     <div className="relative flex min-h-0 flex-1 flex-col">
       {isManualScrolling && activeIndex >= 0 && (
         <div className="flex items-center justify-between gap-2 border-b border-[#242429] bg-[#16161C] px-3.5 py-1.5">
-          <span className="font-mono text-[10px] text-[#71717A] uppercase">
+          <span className="font-sans text-[11px] text-[#71717A]">
             Auto-scroll paused
           </span>
           <Button
@@ -145,10 +145,10 @@ export function TranscriptPanel({
             variant="ghost"
             size="xs"
             onClick={handleResumeAutoScroll}
-            className="h-6 font-mono text-[10px] text-[#FF4D00] hover:text-[#FF4D00]"
+            className="h-6 font-sans text-[11px] font-medium text-[#FF4D00] hover:text-[#FF4D00]"
           >
             <LocateFixed data-icon="inline-start" />
-            <span>FOLLOW</span>
+            <span>Follow</span>
           </Button>
         </div>
       )}

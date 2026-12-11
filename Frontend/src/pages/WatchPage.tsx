@@ -243,23 +243,23 @@ export function WatchPage() {
     <div className="flex h-full min-h-0 w-full flex-col">
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:h-[calc(100vh-80px)] lg:flex-none lg:grid-cols-[64fr_36fr]">
         <section
-          aria-label="Program monitor"
+          aria-label="Video player"
           className="flex min-h-0 flex-col border-[#242429] lg:border-r"
         >
-          <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-[#242429] bg-[#0D0D0F] px-4">
+          <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-[#242429] bg-[#0D0D0F] px-4">
             <div className="flex min-w-0 items-center gap-3">
               <Link
                 to="/"
-                className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#71717A] transition-colors hover:text-[#F2F2F3]"
+                className="inline-flex shrink-0 items-center gap-1.5 font-sans text-xs font-medium text-[#71717A] transition-colors hover:text-[#F2F2F3]"
               >
                 <ArrowLeft className="size-3.5" />
-                <span>CONTACT SHEET</span>
+                <span>Library</span>
               </Link>
 
               <span aria-hidden="true" className="h-3.5 w-px bg-[#242429]" />
 
               {videoQuery.isLoading ? (
-                <Skeleton className="h-3.5 w-44" />
+                <Skeleton className="h-4 w-48" />
               ) : (
                 <div className="flex min-w-0 items-center gap-2">
                   {video && (
@@ -277,7 +277,7 @@ export function WatchPage() {
                   )}
                   <h1
                     title={video?.filename ?? videoId}
-                    className="truncate text-xs font-medium text-[#F2F2F3]"
+                    className="truncate font-serif text-[22px] leading-none font-normal tracking-[-0.01em] text-[#F5F5F7]"
                   >
                     {displayTitle}
                   </h1>
@@ -286,16 +286,23 @@ export function WatchPage() {
             </div>
 
             {video && (
-              <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] tabular-nums text-[#71717A]">
+              <div className="flex shrink-0 items-center gap-2.5 text-xs text-[#71717A]">
                 {parsedT !== null && (
-                  <span className="hidden text-[#FF4D00] sm:inline">
-                    IN {formatDuration(parsedT)}
+                  <span className="hidden font-mono tabular-nums text-[#FF4D00] sm:inline">
+                    {formatDuration(parsedT)}
                   </span>
                 )}
-                <span>
+                <span className="font-mono tabular-nums text-[#A1A1AA]">
                   {formatDuration(effectiveDuration || video.duration)}
-                  {frames.length > 0 ? ` · ${frames.length} FRM` : ""}
                 </span>
+                {frames.length > 0 && (
+                  <>
+                    <span className="text-[#52525B]">&middot;</span>
+                    <span className="font-sans tabular-nums">
+                      <span className="font-mono">{frames.length}</span> frames
+                    </span>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -310,9 +317,9 @@ export function WatchPage() {
                 <div className="flex flex-col items-center justify-center gap-2.5 p-6 text-center">
                   <AlertCircle className="size-5 text-red-500" />
                   <p className="text-xs font-medium text-[#F2F2F3]">
-                    Could not load asset
+                    Could not load video
                   </p>
-                  <p className="max-w-md font-mono text-[11px] text-[#71717A]">
+                  <p className="max-w-md text-xs text-[#71717A]">
                     {videoQuery.error instanceof Error
                       ? videoQuery.error.message
                       : "Video not found or backend unavailable."}
@@ -332,11 +339,11 @@ export function WatchPage() {
                 <div className="flex flex-col items-center justify-center gap-2.5 p-6 text-center">
                   <AlertCircle className="size-5 text-red-500" />
                   <p className="text-xs font-medium text-[#F2F2F3]">
-                    Asset ingestion failed
+                    Video processing failed
                   </p>
-                  <p className="max-w-md font-mono text-[11px] text-[#71717A]">
+                  <p className="max-w-md text-xs text-[#71717A]">
                     {video.error_message ??
-                      "An unexpected error occurred during ingestion."}
+                      "An unexpected error occurred during processing."}
                   </p>
                   <Button
                     variant="outline"
@@ -344,7 +351,7 @@ export function WatchPage() {
                     render={<Link to="/" />}
                     nativeButton={false}
                   >
-                    Return to Contact Sheet
+                    Return to Library
                   </Button>
                 </div>
               )}
@@ -379,7 +386,7 @@ export function WatchPage() {
                 !videoUrl && (
                   <div className="flex flex-col items-center justify-center gap-2 text-[#71717A]">
                     <Film className="size-5 opacity-70" />
-                    <p className="font-mono text-[11px]">STREAM UNAVAILABLE</p>
+                    <p className="text-xs">Stream unavailable</p>
                   </div>
                 )}
             </div>
@@ -431,34 +438,40 @@ export function WatchPage() {
       </div>
 
       <footer
-        aria-label="Telemetry and keyboard shortcuts"
-        className="flex h-7 shrink-0 items-center justify-between gap-4 border-t border-[#242429] bg-[#0D0D0F] px-4 font-mono text-[10px] tabular-nums text-[#71717A]"
+        aria-label="Playback telemetry and keyboard shortcuts"
+        className="flex h-7 shrink-0 items-center justify-between gap-4 border-t border-[#242429] bg-[#0D0D0F] px-4 font-sans text-[11px] text-[#71717A]"
       >
         <div className="flex min-w-0 items-center gap-3">
           <span className="truncate">
-            TC <span className="text-[#F2F2F3]">{formatDuration(currentTime)}</span>
+            <span className="font-mono tabular-nums text-[#F2F2F3]">
+              {formatDuration(currentTime)}
+            </span>{" "}
+            <span className="text-[#52525B]">/</span>{" "}
+            <span className="font-mono tabular-nums">
+              {formatDuration(effectiveDuration)}
+            </span>
           </span>
-          <span className="hidden sm:inline">
-            FRM {frames.length}
+          <span className="hidden sm:inline tabular-nums">
+            <span className="font-mono">{frames.length}</span> frames
           </span>
-          <span className="hidden sm:inline">
-            SEG {segments.length}
+          <span className="hidden sm:inline tabular-nums">
+            <span className="font-mono">{segments.length}</span> segments
           </span>
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
           <span>
-            <kbd className="text-[#F2F2F3]">/</kbd> search
+            <kbd className="font-mono text-[#F2F2F3]">/</kbd> search
           </span>
           <span>
-            <kbd className="text-[#F2F2F3]">Space</kbd> play/pause
+            <kbd className="font-mono text-[#F2F2F3]">Space</kbd> play/pause
           </span>
           <span className="hidden sm:inline">
-            <kbd className="text-[#F2F2F3]">J</kbd>/
-            <kbd className="text-[#F2F2F3]">K</kbd> next/prev
+            <kbd className="font-mono text-[#F2F2F3]">J</kbd>/
+            <kbd className="font-mono text-[#F2F2F3]">K</kbd> next/prev
           </span>
           <span className="hidden md:inline">
-            <kbd className="text-[#F2F2F3]">⌘K</kbd> palette
+            <kbd className="font-mono text-[#F2F2F3]">⌘K</kbd> palette
           </span>
         </div>
       </footer>

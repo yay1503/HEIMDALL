@@ -31,9 +31,9 @@ function AudioWaveformPlaceholder() {
           />
         ))}
       </div>
-      <span className="inline-flex items-center gap-1 font-mono text-[9px] tracking-wider text-[#9CA3AF] uppercase">
+      <span className="inline-flex items-center gap-1 font-sans text-[10px] text-[#9CA3AF]">
         <AudioLines className="size-2.5 text-[#9CA3AF]" />
-        <span>AUD</span>
+        <span>Audio</span>
       </span>
     </div>
   )
@@ -46,17 +46,17 @@ const MATCH_META: Record<
   both: {
     badgeClass: "border-[#FF4D00] bg-[#FF4D00]/10 text-[#FF4D00]",
     dotClass: "bg-[#FF4D00]",
-    label: "BOTH",
+    label: "Both",
   },
   visual: {
     badgeClass: "border-[#242429] bg-[#131317] text-[#F2F2F3]",
     dotClass: "bg-[#F2F2F3]",
-    label: "VIS",
+    label: "Visual",
   },
   audio: {
     badgeClass: "border-[#242429] bg-[#131317] text-[#9CA3AF]",
     dotClass: "bg-[#9CA3AF]",
-    label: "AUD",
+    label: "Audio",
   },
 }
 
@@ -109,7 +109,7 @@ export function WatchResultCard({
 
           <span
             className={cn(
-              "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[9px] font-medium tracking-wider uppercase",
+              "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-sans text-[10px] font-medium",
               meta.badgeClass
             )}
           >
@@ -119,12 +119,15 @@ export function WatchResultCard({
         </div>
 
         {result.text ? (
-          <p className="line-clamp-2 text-xs leading-relaxed text-[#A1A1AA]">
+          <p className="line-clamp-2 font-sans text-xs leading-relaxed text-[#A1A1AA]">
             <HighlightText text={result.text} query={query} />
           </p>
         ) : (
-          <p className="font-mono text-[10px] text-[#71717A]">
-            Visual frame match · {formatDuration(result.timestamp_sec)}
+          <p className="font-sans text-[11px] text-[#71717A]">
+            Visual frame match &middot;{" "}
+            <span className="font-mono tabular-nums">
+              {formatDuration(result.timestamp_sec)}
+            </span>
           </p>
         )}
       </div>

@@ -55,7 +55,7 @@ const MARKER_META: Record<
 > = {
   both: {
     color: "#FF4D00",
-    label: "BOTH",
+    label: "Both",
     widthPx: 3,
     baseH: 16,
     maxDeltaH: 6,
@@ -63,7 +63,7 @@ const MARKER_META: Record<
   },
   visual: {
     color: "#F2F2F3",
-    label: "VIS",
+    label: "Visual",
     widthPx: 2,
     baseH: 10,
     maxDeltaH: 5,
@@ -71,7 +71,7 @@ const MARKER_META: Record<
   },
   audio: {
     color: "#9CA3AF",
-    label: "AUD",
+    label: "Audio",
     widthPx: 2,
     baseH: 9,
     maxDeltaH: 4,
@@ -189,18 +189,18 @@ export function SemanticTimeline({
         </div>
 
         {results.length > 0 && (
-          <div className="flex items-center gap-3 font-mono text-[10px] text-[#71717A]">
-            <span className="inline-flex items-center gap-1 text-[#FF4D00]">
+          <div className="flex items-center gap-3 font-sans text-[11px] text-[#71717A]">
+            <span className="inline-flex items-center gap-1.5 text-[#FF4D00]">
               <span aria-hidden="true" className="size-1.5 bg-[#FF4D00]" />
-              <span>BOTH</span>
+              <span>Both</span>
             </span>
-            <span className="inline-flex items-center gap-1 text-[#F2F2F3]">
+            <span className="inline-flex items-center gap-1.5 text-[#F2F2F3]">
               <span aria-hidden="true" className="size-1.5 bg-[#F2F2F3]" />
-              <span>VIS</span>
+              <span>Visual</span>
             </span>
-            <span className="inline-flex items-center gap-1 text-[#9CA3AF]">
+            <span className="inline-flex items-center gap-1.5 text-[#9CA3AF]">
               <span aria-hidden="true" className="size-1.5 bg-[#9CA3AF]" />
-              <span>AUD</span>
+              <span>Audio</span>
             </span>
           </div>
         )}

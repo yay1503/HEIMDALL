@@ -34,7 +34,7 @@ export function cleanVideoTitle(filename: string): string {
       ""
     )
     .replace(/_/g, " ")
-    .replace(/(?:\s*[\[(]?\b(?:2160p|1080p|720p|480p|360p|4k|8k)\b[\])]?)+/gi, "")
+    .replace(/(?:\s*[[(]?\b(?:2160p|1080p|720p|480p|360p|4k|8k)\b[\])]?)+/gi, "")
     .replace(/\s{2,}/g, " ")
     .replace(/[\s._\-–—|]+$/g, "")
     .replace(/^[\s._\-–—|]+/g, "")
